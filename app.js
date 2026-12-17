@@ -395,8 +395,7 @@
     return `
       <div class="garment-meta-strip">
         <span>${slide.roleTag}</span>
-        <span class="meta-sep">·</span>
-        <span>${slide.code}</span>
+        ${slide.code ? `<span class="meta-sep">·</span><span>${slide.code}</span>` : ""}
         ${activeAlt ? `<span class="meta-sep">·</span><span>${activeAlt.label}</span>` : ""}
       </div>
 
@@ -475,11 +474,14 @@
       bodyHtml = `
         <div class="hero-editorial">
           <div class="hero-copy-col">
-            <div class="hero-quote">${slide.quote}</div>
+            ${slide.quote ? `<div class="hero-quote">${slide.quote}</div>` : ""}
             <h1 class="hero-title">${slide.title}</h1>
-            <p class="hero-subtitle">${slide.subtitle}</p>
+            ${slide.subtitle ? `<p class="hero-subtitle">${slide.subtitle}</p>` : ""}
+            ${
+              slide.facts && slide.facts.length
+                ? `
             <div class="hero-facts-ledger">
-              ${(slide.facts || [])
+              ${slide.facts
                 .map(
                   (f) => `
                 <div class="hero-fact-row">
@@ -490,6 +492,9 @@
                 )
                 .join("")}
             </div>
+            `
+                : ""
+            }
           </div>
 
           <div class="hero-media-col">
@@ -504,20 +509,20 @@
       bodyHtml = `
         <div class="editorial-spread">
           <div class="editorial-lead-col">
-            <h1 class="stage-h1">${slide.title}</h1>
-            <p class="stage-lead">${slide.lead}</p>
+            <h1 class="stage-h1 ${slide.strongTitle ? "is-strong-title" : ""}">${slide.title}</h1>
+            ${slide.lead ? `<p class="stage-lead">${slide.lead}</p>` : ""}
           </div>
           <div class="editorial-index-list">
             ${(slide.cards || [])
               .map((c, idx) => {
                 const cls = hasHighlight
-                  ? idx === slide.activeCardIdx || (slide.activeCardIdx === 1 && idx >= 1)
+                  ? idx === slide.activeCardIdx
                     ? "is-highlighted"
                     : "is-dimmed"
                   : "";
                 return `
                 <div class="editorial-index-item ${cls}">
-                  <span class="editorial-index-num">${c.num}</span>
+                  <span class="editorial-index-num ${slide.circleSteps ? "is-circle" : ""}">${c.num}</span>
                   <div>
                     <h2>${c.title}</h2>
                     <p>${c.desc}</p>
@@ -610,7 +615,7 @@
           </div>
           <div class="video-info-col">
             <h1 class="stage-h1">${slide.title}</h1>
-            <p class="stage-lead">${slide.subtitle}</p>
+            ${slide.subtitle ? `<p class="stage-lead">${slide.subtitle}</p>` : ""}
             <div class="video-bullets-list">
               ${(slide.bullets || [])
                 .map(
@@ -677,17 +682,17 @@
             ${SAHISA_LEAF_SVG}
             ${SAHISA_WORDMARK_SVG}
           </div>
-          <div class="stage-chapter-label">${slide.chapter} · ${toFa(state.slideIdx + 1)} از ${toFa(DECK.slides.length)}</div>
+          <div class="stage-chapter-label">${toFa(state.slideIdx + 1)} از ${toFa(DECK.slides.length)}</div>
         </header>
 
         <main class="stage-main">${bodyHtml}</main>
 
         <footer class="stage-footer">
-          <span class="stage-domain"><bdi dir="ltr">sahisa.ir</bdi></span>
+          <span class="stage-brand-footer">مزون سهیسا</span>
           <div class="stage-progress-track">
             <div id="stage-progress-fill" class="stage-progress-fill" style="width:${progressPct.toFixed(1)}%;"></div>
           </div>
-          <span>${DECK.meta.title}</span>
+          <span>از تحقیق تا تولید</span>
         </footer>
       </div>
       ${

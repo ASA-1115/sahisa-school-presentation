@@ -199,10 +199,14 @@ bdi[dir="ltr"] {
   z-index: 5;
 }
 
-.stage-domain {
-  font-family: var(--font-ltr);
+.stage-domain,
+.stage-brand-footer {
   font-weight: 700;
   color: var(--sahisa-green);
+}
+
+.stage-domain {
+  font-family: var(--font-ltr);
   letter-spacing: 0.04em;
 }
 
@@ -392,6 +396,11 @@ bdi[dir="ltr"] {
   color: var(--sahisa-green);
 }
 
+.stage-h1.is-strong-title {
+  font-size: clamp(2.25rem, 3.1vw, 3.25rem);
+  -webkit-text-stroke: 0.5px currentColor;
+}
+
 .stage-lead {
   font-size: clamp(1.15rem, 1.35vw, 1.38rem);
   line-height: 1.8;
@@ -426,6 +435,18 @@ bdi[dir="ltr"] {
   font-weight: 700;
   color: var(--sahisa-green);
   white-space: nowrap;
+}
+
+.editorial-index-num.is-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid var(--sahisa-green);
+  background: rgba(0, 77, 48, 0.08);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
 }
 
 .editorial-index-item h2 {
