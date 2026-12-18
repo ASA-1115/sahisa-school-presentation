@@ -144,6 +144,7 @@
   let macroRevealTimer = null;
   let hintDismissed = false;
   let hintAutoHideTimer = null;
+  let coverCollageTimer = null;
 
   const LS_SYNC_KEY = "sahisa-deck-main-sync-ls";
   const channel =
@@ -533,12 +534,20 @@
                 ? `
               <div class="hero-portrait-frame is-cover-collage" aria-label="کلاژ مدل‌های مزون سهی‌سا">
                 ${slide.collageImages
+                  .slice(0, 6)
                   .map(
-                    (ci, idx) => `
-                  <figure class="collage-photo-card collage-slot-${idx + 1}">
-                    <img src="${ci.image}" alt="${ci.name}" />
+                    (ci, idx) => {
+                      const initialIndices = [0, 2, 4, 6, 8, 10];
+                      const modelItem = slide.collageImages[initialIndices[idx] % slide.collageImages.length] || ci;
+                      return `
+                  <figure class="collage-photo-card collage-slot-${idx + 1}" data-collage-slot="${idx}">
+                    <div class="collage-photo-inner">
+                      <img class="collage-layer-img is-active" src="${modelItem.image}" alt="${modelItem.name}" />
+                      <img class="collage-layer-img" alt="" />
+                    </div>
                   </figure>
-                `
+                `;
+                    }
                   )
                   .join("")}
                 <div class="cover-emblem-card">
@@ -1413,6 +1422,64 @@
     }
   }
 
+  function stopCoverCollageCycle() {
+    if (coverCollageTimer) {
+      clearInterval(coverCollageTimer);
+      coverCollageTimer = null;
+    }
+  }
+
+  function startCoverCollageCycle(images) {
+    stopCoverCollageCycle();
+    if (!images || images.length <= 6) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const slotCount = 6;
+    const slotModelIdx = [0, 2, 4, 6, 8, 10].map((i) => i % images.length);
+    const turnOrder = [0, 3, 1, 4, 2, 5];
+    let turnStep = 0;
+    let nextCandidate = 1;
+
+    coverCollageTimer = setInterval(() => {
+      const slotIdx = turnOrder[turnStep % slotCount];
+      turnStep += 1;
+
+      const card = document.querySelector(`.collage-photo-card[data-collage-slot="${slotIdx}"]`);
+      if (!card) return;
+      const imgs = card.querySelectorAll(".collage-layer-img");
+      if (imgs.length < 2) return;
+
+      let tries = 0;
+      while (slotModelIdx.includes(nextCandidate) && tries < images.length) {
+        nextCandidate = (nextCandidate + 1) % images.length;
+        tries += 1;
+      }
+      const chosenIdx = nextCandidate;
+      nextCandidate = (nextCandidate + 1) % images.length;
+      const item = images[chosenIdx];
+      slotModelIdx[slotIdx] = chosenIdx;
+
+      const curActive = imgs[0].classList.contains("is-active") ? imgs[0] : imgs[1];
+      const incoming = curActive === imgs[0] ? imgs[1] : imgs[0];
+
+      const swapLayers = () => {
+        if (!document.body.contains(incoming)) return;
+        incoming.classList.add("is-active");
+        curActive.classList.remove("is-active");
+      };
+
+      incoming.setAttribute("src", item.image);
+      incoming.setAttribute("alt", item.name);
+      if (typeof incoming.decode === "function") {
+        incoming.decode().then(swapLayers).catch(swapLayers);
+      } else if (incoming.complete) {
+        swapLayers();
+      } else {
+        incoming.onload = swapLayers;
+      }
+    }, 2600);
+  }
+
   function renderStageView(isSolo) {
     const slide = DECK.slides[state.slideIdx];
     const canReuseGarmentDom =
@@ -1427,6 +1494,7 @@
       return;
     }
 
+    stopCoverCollageCycle();
     activeMacroSrc = "";
     const app = document.getElementById("app");
     const showHint = !isSolo && !document.fullscreenElement && !hintDismissed;
@@ -1461,6 +1529,9 @@
     `;
 
     renderedStageSlideIdx = state.slideIdx;
+    if (slide.type === "hero" && !state.blankStage && slide.collageImages && slide.collageImages.length) {
+      startCoverCollageCycle(slide.collageImages);
+    }
     if (slide.type === "garment" && !state.blankStage) {
       updateMountedGarmentStage(isSolo);
     }
