@@ -4,6 +4,12 @@
   const mode = params.get("mode") || "presenter"; // presenter | stage | solo
 
   const toFa = (n) => Number(n).toLocaleString("fa-IR");
+  const stripHtmlTags = (str) =>
+    String(str || "")
+      .replace(/<br\s*\/?>/gi, " ")
+      .replace(/<[^>]+>/g, "")
+      .replace(/\s{2,}/g, " ")
+      .trim();
 
   const SAHISA_LEAF_SVG = `
     <svg class="brand-mark-svg" viewBox="0 0 36.51 60.78" aria-hidden="true">
@@ -86,7 +92,7 @@
         detailIdx: -1,
         altViewIdx: -1,
         phase: "slide",
-        label: slide.title || slide.chapter,
+        label: stripHtmlTags(slide.title || slide.chapter),
       });
     } else {
       timeline.push({
@@ -495,6 +501,71 @@
     `;
   }
 
+  function buildEditorialListHtml(slide, animateMorph) {
+    const parentHtml = slide.parentContext
+      ? `
+        <div class="editorial-promoted-parent ${animateMorph ? "is-morph-enter" : ""}">
+          <span class="editorial-index-num is-circle">${slide.parentContext.num}</span>
+          <span>${slide.parentContext.title}</span>
+        </div>
+      `
+      : "";
+
+    if (slide.layout === "flow") {
+      const flowArrowSvg = `
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M19 12H5M11 6l-6 6 6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      `;
+      const cards = slide.cards || [];
+      return `
+        ${parentHtml}
+        <div class="editorial-flow-track">
+          ${cards
+            .map(
+              (c, idx) => `
+              <div class="editorial-flow-step reveal-stagger" style="--stagger-idx: ${idx};">
+                <span class="editorial-index-num is-circle">${c.num}</span>
+                <h2>${c.title}</h2>
+              </div>
+              ${
+                idx < cards.length - 1
+                  ? `<div class="editorial-flow-arrow reveal-stagger" style="--stagger-idx: ${idx};">${flowArrowSvg}</div>`
+                  : ""
+              }
+            `
+            )
+            .join("")}
+        </div>
+      `;
+    }
+
+    const hasHighlight = typeof slide.activeCardIdx === "number";
+    return `
+      ${parentHtml}
+      <div class="editorial-index-list ${slide.titleOnlyCards ? "is-title-only" : ""}">
+        ${(slide.cards || [])
+          .map((c, idx) => {
+            const hlCls = hasHighlight
+              ? idx === slide.activeCardIdx
+                ? "is-highlighted"
+                : "is-dimmed"
+              : "";
+            return `
+            <div class="editorial-index-item reveal-stagger ${hlCls}" style="--stagger-idx: ${idx};">
+              <span class="editorial-index-num ${slide.circleSteps ? "is-circle" : ""}">${c.num}</span>
+              <div>
+                <h2>${c.title}</h2>
+                ${!slide.titleOnlyCards && c.desc ? `<p>${c.desc}</p>` : ""}
+              </div>
+            </div>
+          `;
+          })
+          .join("")}
+      </div>
+    `;
+  }
+
   function renderStageMarkup(isSolo) {
     const slide = DECK.slides[state.slideIdx];
     const progressPct = ((state.stepIdx + 1) / timeline.length) * 100;
@@ -532,7 +603,7 @@
             ${
               slide.collageImages && slide.collageImages.length
                 ? `
-              <div class="hero-portrait-frame is-cover-collage" aria-label="کلاژ مدل‌های مزون سهی‌سا">
+              <div class="hero-portrait-frame is-cover-collage" aria-label="کلاژ مدل‌های سهی‌سا">
                 ${slide.collageImages
                   .slice(0, 6)
                   .map(
@@ -557,7 +628,7 @@
             `
                 : `
               <div class="hero-portrait-frame">
-                <img src="${slide.heroImage}" alt="${slide.title}" />
+                <img src="${slide.heroImage}" alt="${stripHtmlTags(slide.title)}" />
               </div>
             `
             }
@@ -565,32 +636,16 @@
         </div>
       `;
     } else if (slide.type === "science") {
-      const hasHighlight = typeof slide.activeCardIdx === "number";
+      const h1BreakCls = /<br/i.test(slide.title || "") ? "has-manual-break" : "";
+      const leadBreakCls = /<br/i.test(slide.lead || "") ? "has-manual-break" : "";
       bodyHtml = `
-        <div class="editorial-spread">
+        <div id="stage-editorial-spread" class="editorial-spread">
           <div class="editorial-lead-col">
-            <h1 class="stage-h1 ${slide.strongTitle ? "is-strong-title" : ""}">${slide.title}</h1>
-            ${slide.lead ? `<p class="stage-lead">${slide.lead}</p>` : ""}
+            <h1 class="stage-h1 ${slide.strongTitle ? "is-strong-title" : ""} ${h1BreakCls}">${slide.title}</h1>
+            ${slide.lead ? `<p class="stage-lead ${leadBreakCls}">${slide.lead}</p>` : ""}
           </div>
-          <div class="editorial-index-list">
-            ${(slide.cards || [])
-              .map((c, idx) => {
-                const cls = hasHighlight
-                  ? idx === slide.activeCardIdx
-                    ? "is-highlighted"
-                    : "is-dimmed"
-                  : "";
-                return `
-                <div class="editorial-index-item ${cls}">
-                  <span class="editorial-index-num ${slide.circleSteps ? "is-circle" : ""}">${c.num}</span>
-                  <div>
-                    <h2>${c.title}</h2>
-                    <p>${c.desc}</p>
-                  </div>
-                </div>
-              `;
-              })
-              .join("")}
+          <div id="stage-editorial-list-col" class="editorial-list-col">
+            ${buildEditorialListHtml(slide, false)}
           </div>
         </div>
       `;
@@ -603,10 +658,10 @@
             <div class="roles-list">
               ${(slide.cards || [])
                 .map(
-                  (c) => `
-                <div class="roles-item">
-                  <span class="roles-item-tag">${c.num}</span>
-                  <h2>${c.title}</h2>
+                  (c, idx) => `
+                <div class="roles-item reveal-stagger ${slide.inlineNums ? "has-inline-num" : ""}" style="--stagger-idx: ${idx};">
+                  ${slide.inlineNums ? "" : `<span class="roles-item-tag">${c.num}</span>`}
+                  <h2>${slide.inlineNums ? `<span class="roles-inline-num">${c.num}.</span> <span>${c.title}</span>` : c.title}</h2>
                   <p>${c.desc}</p>
                 </div>
               `
@@ -616,7 +671,7 @@
           </div>
           <div class="roles-media-col">
             <div class="roles-portrait-frame">
-              <img src="${slide.image}" alt="${slide.title}" />
+              <img src="${slide.image}" alt="${stripHtmlTags(slide.title)}" />
             </div>
           </div>
         </div>
@@ -674,13 +729,13 @@
             ></video>
           </div>
           <div class="video-info-col">
-            <h1 class="stage-h1">${slide.title}</h1>
-            ${slide.subtitle ? `<p class="stage-lead">${slide.subtitle}</p>` : ""}
+            <h1 id="stage-video-title" class="stage-h1">${slide.title}</h1>
+            ${slide.subtitle ? `<p id="stage-video-subtitle" class="stage-lead">${slide.subtitle}</p>` : ""}
             <div class="video-bullets-list">
               ${(slide.bullets || [])
                 .map(
-                  (b) => `
-                <div class="video-bullet-row">
+                  (b, idx) => `
+                <div class="video-bullet-row reveal-stagger" style="--stagger-idx: ${idx};">
                   <h2>${b.title}</h2>
                   <p>${b.desc}</p>
                 </div>
@@ -742,13 +797,13 @@
             ${SAHISA_LEAF_SVG}
             ${SAHISA_WORDMARK_SVG}
           </div>
-          <div class="stage-chapter-label">${toFa(state.slideIdx + 1)} از ${toFa(DECK.slides.length)}</div>
+          <div id="stage-chapter-label" class="stage-chapter-label">${toFa(state.slideIdx + 1)} از ${toFa(DECK.slides.length)}</div>
         </header>
 
         <main class="stage-main">${bodyHtml}</main>
 
         <footer class="stage-footer">
-          <span class="stage-brand-footer">مزون سهی‌سا</span>
+          <span class="stage-brand-footer">سهی‌سا</span>
           <div class="stage-progress-track">
             <div id="stage-progress-fill" class="stage-progress-fill" style="width:${progressPct.toFixed(1)}%;"></div>
           </div>
@@ -1008,9 +1063,15 @@
         .join("");
     }
     if (slide.type === "science" || slide.type === "roles" || slide.type === "section-roles") {
-      return (slide.cards || [])
-        .map((c) => `<div class="presenter-qa-row"><strong>${c.num} · ${c.title}:</strong> ${c.desc}</div>`)
-        .join("");
+      const ctxRow = slide.parentContext
+        ? `<div class="presenter-qa-row"><strong>${slide.parentContext.num} · ${slide.parentContext.title}</strong></div>`
+        : "";
+      return (
+        ctxRow +
+        (slide.cards || [])
+          .map((c) => `<div class="presenter-qa-row"><strong>${c.num} · ${c.title}${c.desc ? ":" : ""}</strong> ${c.desc || ""}</div>`)
+          .join("")
+      );
     }
     if (slide.type === "video") {
       const rows = (slide.allBullets || []).length
@@ -1242,7 +1303,7 @@
         </div>
 
         <div class="presenter-qa-ref">
-          <div class="presenter-qa-heading">${slide.title}</div>
+          <div class="presenter-qa-heading">${stripHtmlTags(slide.title)}</div>
           ${
             slide.subtitle || slide.lead
               ? `<div class="presenter-qa-lead">${slide.subtitle || slide.lead}</div>`
@@ -1480,8 +1541,23 @@
     }, 2600);
   }
 
+  function updateStageMetaIndicators() {
+    const labelEl = document.getElementById("stage-chapter-label");
+    if (labelEl) {
+      labelEl.textContent = `${toFa(state.slideIdx + 1)} از ${toFa(DECK.slides.length)}`;
+    }
+    const progressFill = document.getElementById("stage-progress-fill");
+    if (progressFill) {
+      const progressPct = ((state.stepIdx + 1) / timeline.length) * 100;
+      progressFill.style.width = `${progressPct.toFixed(1)}%`;
+    }
+  }
+
   function renderStageView(isSolo) {
     const slide = DECK.slides[state.slideIdx];
+    const prevRenderedSlide =
+      renderedStageSlideIdx >= 0 ? DECK.slides[renderedStageSlideIdx] : null;
+
     const canReuseGarmentDom =
       slide.type === "garment" &&
       renderedStageSlideIdx === state.slideIdx &&
@@ -1491,6 +1567,52 @@
 
     if (canReuseGarmentDom) {
       updateMountedGarmentStage(isSolo);
+      return;
+    }
+
+    const canReuseSeamlessVideo =
+      slide.type === "video" &&
+      prevRenderedSlide &&
+      prevRenderedSlide.type === "video" &&
+      slide.seamlessGroup &&
+      prevRenderedSlide.seamlessGroup === slide.seamlessGroup &&
+      !state.blankStage &&
+      !document.querySelector(".stage-blank-overlay") &&
+      document.getElementById("stage-video-player");
+
+    if (canReuseSeamlessVideo) {
+      const vid = document.getElementById("stage-video-player");
+      const titleEl = document.getElementById("stage-video-title");
+      const subEl = document.getElementById("stage-video-subtitle");
+      if (titleEl) titleEl.innerHTML = slide.title;
+      if (subEl && slide.subtitle) subEl.innerHTML = slide.subtitle;
+      if (vid && vid.getAttribute("src") !== slide.video) {
+        vid.setAttribute("src", slide.video);
+        vid.load();
+        wireStageVideoElement();
+      }
+      updateStageMetaIndicators();
+      renderedStageSlideIdx = state.slideIdx;
+      return;
+    }
+
+    const canReuseEditorialContinuity =
+      slide.type === "science" &&
+      prevRenderedSlide &&
+      prevRenderedSlide.type === "science" &&
+      slide.continuityGroup &&
+      prevRenderedSlide.continuityGroup === slide.continuityGroup &&
+      !state.blankStage &&
+      !document.querySelector(".stage-blank-overlay") &&
+      document.getElementById("stage-editorial-list-col");
+
+    if (canReuseEditorialContinuity) {
+      const spreadEl = document.getElementById("stage-editorial-spread");
+      const listCol = document.getElementById("stage-editorial-list-col");
+      if (spreadEl) spreadEl.classList.add("is-continuing");
+      if (listCol) listCol.innerHTML = buildEditorialListHtml(slide, true);
+      updateStageMetaIndicators();
+      renderedStageSlideIdx = state.slideIdx;
       return;
     }
 
