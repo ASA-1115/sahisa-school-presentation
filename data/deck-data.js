@@ -100,10 +100,10 @@ window.SAHISA_DECK = {
         {
           "num": "۲",
           "title": "شناسایی نیازهای هر نقش",
-          "desc": "تبدیل نیازهای حرکتی، روانی و فرهنگی هر قشر به الگوی طراحی و دوخت."
+          "desc": "تبدیل نیازهای حرکتی، روانی و فرهنگی هر قشر به الگوی طراحی؛ با الهام از هنر، طبیعت و زیبایی‌های ایران به زبان زن معاصر."
         }
       ],
-      "speakerNote": "تاکید کنید که طراحی در سهی‌سا از شناخت نقش آغاز می‌شود و بعد به الگو، برش، پارچه و آرایه می‌رسد.",
+      "speakerNote": "تاکید کنید که طراحی در سهی‌سا از شناخت نقش آغاز می‌شود و در کنار نیازهای کاربردی، آرایه و طراحی لباس با تمرکز بر احیا، پاسداشت و نمایش هنر اصیل ایرانی، طبیعت و زیبایی‌های ایران‌زمین به زبان زن معاصر شکل می‌گیرد.",
       "circleSteps": true
     },
     {
@@ -132,9 +132,14 @@ window.SAHISA_DECK = {
           "num": "۳",
           "title": "مطالعه زیبایی‌شناسی و فرهنگ لباس ایرانی",
           "desc": "پیوند اصالت تاریخی پوشش با کاربردپذیری روزمره."
+        },
+        {
+          "num": "۴",
+          "title": "احیا و پاسداشت هنر اصیل ایرانی و زیبایی‌های ایران‌زمین",
+          "desc": "طراحی لباس و آرایه‌ها با الهام از هنر و طبیعت ایران به زبان زن معاصر."
         }
       ],
-      "speakerNote": "اشاره به ۵ ویژگی بنیادین لباس در سهی‌سا: کارکرد لطیف، کلام بی‌صدا، رسانه بی‌هیاهو، قدرت القای ظریف و هویت وابسته به فرد."
+      "speakerNote": "مورد کلیدی روش‌شناسی: آرایه و طراحی لباس با الهام از هنر، طبیعت و زیبایی‌های ایران و با تمرکز بر احیا و پاسداشت هنر اصیل ایرانی به زبان زن معاصر انجام می‌شود."
     },
     {
       "id": "needs-extraction",
@@ -331,7 +336,7 @@ window.SAHISA_DECK = {
           "badge": "بالاتنه و هنر دست",
           "x": 42,
           "y": 56,
-          "zoom": 2.05,
+          "zoom": 2.4,
           "macroImage": "assets/images/models/01-nasim/blue-macro.jpg",
           "description": "آشنایی کودک با هنر دست بانوان ایرانی در کنار جیب جادار برای خودکار و کلید.",
           "bullets": [
@@ -366,7 +371,7 @@ window.SAHISA_DECK = {
           "badge": "ارگونومی تدریس",
           "x": 66,
           "y": 48,
-          "zoom": 2.1,
+          "zoom": 2.45,
           "macroImage": "assets/images/models/01-nasim/blue-macro.jpg",
           "description": "آزادی حرکت کامل هنگام نوشتن روی تخته، خم شدن و فعالیت طولانی کلاسی.",
           "bullets": [
@@ -401,7 +406,7 @@ window.SAHISA_DECK = {
           "badge": "پوشیدگی و رنگ‌شناسی",
           "x": 50,
           "y": 66,
-          "zoom": 1.8,
+          "zoom": 2.2,
           "macroImage": null,
           "description": "پوشیدگی استاندارد همراه با سه رنگ هدفمند سبز، آبی و شکلاتی.",
           "bullets": [
@@ -523,7 +528,7 @@ window.SAHISA_DECK = {
           "badge": "نماد رشد و نیاز مادران",
           "x": 45,
           "y": 36,
-          "zoom": 2.4,
+          "zoom": 2.75,
           "macroImage": null,
           "description": "طرح پیچک نماد رشد و استمرار است؛ زیپ مخفی سرشانه نیاز مادران شاغل را حل می‌کند.",
           "bullets": [
@@ -558,7 +563,7 @@ window.SAHISA_DECK = {
           "badge": "کارایی در کلاس",
           "x": 50,
           "y": 47,
-          "zoom": 2.55,
+          "zoom": 2.9,
           "macroImage": null,
           "description": "جیب بزرگ برای وسایل معلم روی پارچه پنبه‌ای سبک و خنک مناسب حضور طولانی.",
           "bullets": [
@@ -593,7 +598,7 @@ window.SAHISA_DECK = {
           "badge": "آزادی حرکت و تنوع پوشش",
           "x": 59,
           "y": 51,
-          "zoom": 2.45,
+          "zoom": 2.8,
           "macroImage": null,
           "description": "راحتی کامل در نوشتن روی تخته و خم شدن؛ قابل استفاده برای معلمان چادری و مانتویی.",
           "bullets": [
@@ -696,7 +701,7 @@ window.SAHISA_DECK = {
           "badge": "تعادل اقتدار و صمیمیت",
           "x": 51,
           "y": 54,
-          "zoom": 1.85,
+          "zoom": 2.15,
           "description": "فاصله گرفتن از لباس اداری خشک و ایجاد تصویر آرام و صمیمی در کلاس ابتدایی.",
           "bullets": [
             "رنگ ملایم و خنثی کنار گلدوزی ظریف",
@@ -730,7 +735,7 @@ window.SAHISA_DECK = {
           "badge": "جزئیات دوخت · رنگ مشکی",
           "x": 58,
           "y": 59,
-          "zoom": 1.8,
+          "zoom": 2.15,
           "macroImage": "assets/images/models/03-neshat/black-macro.jpg",
           "description": "نمای نزدیک بافت، دوخت ظریف گل‌ها و دکمه‌ها در نسخه مشکی.",
           "bullets": [
@@ -765,7 +770,7 @@ window.SAHISA_DECK = {
           "badge": "کیفیت و ایستایی",
           "x": 41,
           "y": 66,
-          "zoom": 1.85,
+          "zoom": 2.15,
           "macroImage": null,
           "description": "حفظ ظاهر مرتب در تمام طول روز کاری و راحتی در نوشتن روی تخته.",
           "bullets": [
@@ -868,7 +873,7 @@ window.SAHISA_DECK = {
           "badge": "اقتدار و نماد صلح",
           "x": 63,
           "y": 34,
-          "zoom": 2.4,
+          "zoom": 2.75,
           "macroImage": null,
           "description": "رنگ مشکی اقتدار دبیر را حفظ می‌کند و خط ظریف پرنده از خشکی رسمی می‌کاهد.",
           "bullets": [
@@ -903,7 +908,7 @@ window.SAHISA_DECK = {
           "badge": "پویایی و پوشیدگی",
           "x": 58,
           "y": 47,
-          "zoom": 2.55,
+          "zoom": 2.9,
           "macroImage": null,
           "description": "پوشیدگی کامل هنگام تحرک در کلاس همراه با بند تنظیم سایز.",
           "bullets": [
@@ -938,7 +943,7 @@ window.SAHISA_DECK = {
           "badge": "جزئیات سرآستین",
           "x": 71,
           "y": 52,
-          "zoom": 2.6,
+          "zoom": 2.95,
           "macroImage": null,
           "description": "مچ استاندارد و خوش‌فرم برای نوشتن روی تخته و کار با ابزار آموزشی.",
           "bullets": [
@@ -1043,7 +1048,7 @@ window.SAHISA_DECK = {
           "badge": "زبان بصری دوگانه (سبز)",
           "x": 37,
           "y": 48,
-          "zoom": 2.4,
+          "zoom": 2.75,
           "macroImage": "assets/images/models/05-roz/green-macro.jpg",
           "description": "تلفیق خطوط عمودی استوار با منحنی گل رز برای تصویری مقتدر اما منعطف.",
           "bullets": [
@@ -1078,7 +1083,7 @@ window.SAHISA_DECK = {
           "badge": "کارایی و انعطاف (سبز)",
           "x": 40,
           "y": 35,
-          "zoom": 2.4,
+          "zoom": 2.75,
           "macroImage": "assets/images/models/05-roz/green-macro.jpg",
           "description": "برش آزاد و کنترل‌شده با آستین کش‌دار راحت و توجه به معلمان در دوران شیردهی.",
           "bullets": [
@@ -1114,7 +1119,7 @@ window.SAHISA_DECK = {
           "baseImage": "assets/images/models/05-roz/navy-full.jpg",
           "x": 34,
           "y": 78,
-          "zoom": 2.15,
+          "zoom": 2.55,
           "macroImage": "assets/images/models/05-roz/navy-macro.jpg",
           "description": "کیفیت بافت پارچه، دوخت دقیق برگ و گل رز، و جزئیات مچ در نسخه سورمه‌ای.",
           "bullets": [
@@ -1212,7 +1217,7 @@ window.SAHISA_DECK = {
           "badge": "تعادل بصری و شیردهی",
           "x": 53,
           "y": 32,
-          "zoom": 2.3,
+          "zoom": 2.65,
           "macroImage": "assets/images/models/06-nosha/navy-collar-macro.jpg",
           "description": "سفید از سنگینی سورمه‌ای می‌کاهد؛ جلو دکمه‌خور برای مادران شیرده بسیار کاربردی است.",
           "bullets": [
@@ -1247,7 +1252,7 @@ window.SAHISA_DECK = {
           "badge": "طراوت و جوان‌پسندی",
           "x": 35,
           "y": 46,
-          "zoom": 2.35,
+          "zoom": 2.75,
           "macroImage": "assets/images/models/06-nosha/navy-sleeve-macro.jpg",
           "description": "گلدوزی ظریف گل‌های کوچک روی آستین سفید و مچ راحت برای نوشتن روی تخته.",
           "bullets": [
@@ -1282,7 +1287,7 @@ window.SAHISA_DECK = {
           "badge": "رشد و پویایی",
           "x": 49,
           "y": 65,
-          "zoom": 2.35,
+          "zoom": 2.7,
           "macroImage": null,
           "description": "امتداد عمودی گل‌ها یادآور رشد و پیشرفت است؛ برش فون تحرک کلاسی را آسان می‌کند.",
           "bullets": [
@@ -1395,7 +1400,7 @@ window.SAHISA_DECK = {
           "badge": "اقتدار و هویت حرفه‌ای",
           "x": 49,
           "y": 34,
-          "zoom": 2.35,
+          "zoom": 2.7,
           "macroImage": "assets/images/models/07-banel/macro-collar.jpg",
           "description": "یقه ساختارمند و ردیف عمودی دکمه‌ها بیانگر نظم، استواری و قاطعیت دبیر است.",
           "bullets": [
@@ -1430,7 +1435,7 @@ window.SAHISA_DECK = {
           "badge": "انسجام بدون شلوغی",
           "x": 35,
           "y": 46,
-          "zoom": 2.4,
+          "zoom": 2.8,
           "macroImage": "assets/images/models/07-banel/macro-sleeve.jpg",
           "description": "محدود بودن تزئینات به آستین و پایین لباس ظاهر معلم را منظم و باوقار نگه می‌دارد.",
           "bullets": [
@@ -1465,7 +1470,7 @@ window.SAHISA_DECK = {
           "badge": "دقت، منطق و نظم",
           "x": 41,
           "y": 83,
-          "zoom": 2.4,
+          "zoom": 2.75,
           "macroImage": "assets/images/models/07-banel/macro-hem.jpg",
           "description": "خطوط مستقیم و نقوش هندسی منظم بانل، زبان بصری هماهنگی برای دبیران ریاضی و فنی است.",
           "bullets": [
@@ -1571,7 +1576,7 @@ window.SAHISA_DECK = {
           "badge": "طبیعت و جیب کاربردی",
           "x": 47,
           "y": 53,
-          "zoom": 2.35,
+          "zoom": 2.75,
           "macroImage": null,
           "description": "جیب بزرگ به شکل گل لاله در کنار ساقه و برگ؛ نماد حیات، رشد و استقامت.",
           "bullets": [
@@ -1606,7 +1611,7 @@ window.SAHISA_DECK = {
           "badge": "نظم و جدیت حرفه‌ای",
           "x": 52,
           "y": 37,
-          "zoom": 2.3,
+          "zoom": 2.65,
           "macroImage": null,
           "description": "امتداد عمودی دکمه‌ها نظم می‌سازد و پارچه لینن برای کلاس‌های طولانی مناسب است.",
           "bullets": [
@@ -1641,7 +1646,7 @@ window.SAHISA_DECK = {
           "badge": "سهولت تدریس",
           "x": 36,
           "y": 49,
-          "zoom": 2.5,
+          "zoom": 2.9,
           "macroImage": null,
           "description": "قد ۱۱۵ سانتی‌متری پوشیده به همراه آستین مچی برای نوشتن آسان روی تخته.",
           "bullets": [
@@ -1749,7 +1754,7 @@ window.SAHISA_DECK = {
           "badge": "استحکام و ظرافت (سبز تیره)",
           "x": 49,
           "y": 51,
-          "zoom": 1.85,
+          "zoom": 2.15,
           "macroImage": "assets/images/models/09-ghazaleh/green-macro.jpg",
           "description": "ترکیب چرم‌دوزی گرم و گلدوزی نامتقارن روی سبز تیره؛ خلاقیت در دل ساختار منظم.",
           "bullets": [
@@ -1784,7 +1789,7 @@ window.SAHISA_DECK = {
           "badge": "اقتدار و جدیت دبیر",
           "x": 55,
           "y": 28,
-          "zoom": 1.85,
+          "zoom": 2.15,
           "macroImage": "assets/images/models/09-ghazaleh/green-macro.jpg",
           "description": "دکمه‌های هم‌رنگ در خط مورب بالاتنه، نظم و جدیت حرفه‌ای را حفظ می‌کنند.",
           "bullets": [
@@ -1814,7 +1819,7 @@ window.SAHISA_DECK = {
           "badge": "پیشنهاد هنر، معماری و هنرستان",
           "x": 66,
           "y": 38,
-          "zoom": 1.8,
+          "zoom": 2.1,
           "macroImage": null,
           "description": "پارچه سبک آسترکشی‌شده و برش بدون پف برای استفاده راحت زیر چادر در فصل سرد.",
           "bullets": [
@@ -1904,7 +1909,7 @@ window.SAHISA_DECK = {
           "badge": "برکت، رشد و ادبیات",
           "x": 48,
           "y": 23,
-          "zoom": 2.35,
+          "zoom": 2.75,
           "macroImage": null,
           "description": "خوشه گندم نماد برکت و شکوفایی هم‌خوان با رسالت معلم و دبیران علوم انسانی است.",
           "bullets": [
@@ -1939,7 +1944,7 @@ window.SAHISA_DECK = {
           "badge": "لطافت در فرم رسمی",
           "x": 62,
           "y": 48,
-          "zoom": 2.45,
+          "zoom": 2.85,
           "macroImage": null,
           "description": "انحنای آستین فانوسی خشکی فرم رسمی را می‌شکند و آزادی حرکت می‌آورد.",
           "bullets": [
@@ -1969,7 +1974,7 @@ window.SAHISA_DECK = {
           "badge": "سبکی و نگهداری آسان",
           "x": 45,
           "y": 56,
-          "zoom": 1.9,
+          "zoom": 2.3,
           "macroImage": null,
           "description": "فوق‌العاده سبک، کم‌حجم در زیر چادر و مجهز به زیپ مخفی شیردهی.",
           "bullets": [
@@ -2098,7 +2103,7 @@ window.SAHISA_DECK = {
           "badge": "هویت مدیریتی و اصالت",
           "x": 54,
           "y": 41,
-          "zoom": 2.35,
+          "zoom": 2.75,
           "macroImage": null,
           "description": "خطوط عمودی قاطعیت مدیریتی را می‌رسانند و اسلیمی‌های منحنی حس انعطاف و اصالت می‌بخشند.",
           "bullets": [
@@ -2133,7 +2138,7 @@ window.SAHISA_DECK = {
           "badge": "آراستگی در جلسات",
           "x": 64,
           "y": 41,
-          "zoom": 2.45,
+          "zoom": 2.85,
           "macroImage": null,
           "description": "کاربری روزمره در جلسات اولیا و مربیان، مراسم رسمی و بازدیدهای آموزشی.",
           "bullets": [
@@ -2163,7 +2168,7 @@ window.SAHISA_DECK = {
           "badge": "راحتی ساعات طولانی",
           "x": 52,
           "y": 65,
-          "zoom": 1.9,
+          "zoom": 2.3,
           "macroImage": null,
           "description": "قد بلند پوشیده با ایستایی بدون چروک در طول روز کاری مدیر مدرسه.",
           "bullets": [
