@@ -1,0 +1,735 @@
+/* ==========================================================
+   SAHISA GARMENT LAB — 4-VARIANT EDITORIAL COMPARISON
+   Inherits Doran typography & SahiSa tokens from styles.css
+   ========================================================== */
+
+html,
+body.lab-body {
+  height: auto;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--sahisa-peach-muted);
+}
+
+.lab-root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- TOP LAB SWITCHER TOOLBAR ---- */
+.lab-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(16, 24, 20, 0.96);
+  color: var(--console-ink);
+  border-bottom: 1px solid rgba(253, 210, 177, 0.22);
+  padding: 8px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lab-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.lab-toolbar-label {
+  font-size: 0.82rem;
+  color: var(--sahisa-peach);
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+.lab-pill-btn {
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(253, 210, 177, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--console-ink);
+  font-size: 0.82rem;
+  font-weight: 500;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.lab-pill-btn:hover:not(:disabled):not(.is-active) {
+  background: rgba(253, 210, 177, 0.16);
+  border-color: rgba(253, 210, 177, 0.45);
+}
+
+.lab-pill-btn.is-active {
+  background: var(--sahisa-peach);
+  color: var(--sahisa-green-deep);
+  border-color: var(--sahisa-peach);
+  font-weight: 700;
+}
+
+.lab-pill-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+.lab-step-badge {
+  font-size: 0.84rem;
+  color: var(--console-muted);
+  padding: 0 6px;
+}
+
+/* ---- STAGE CANVAS SHELL ---- */
+.lab-stage-shell {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: calc(100vh - 54px);
+  width: 100%;
+  background: linear-gradient(160deg, var(--sahisa-peach-muted) 0%, #f9eadc 58%, var(--sahisa-peach-soft) 100%);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 1.2vh 3.5vw 1vh;
+}
+
+.lab-stage-main {
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.8vh 0;
+}
+
+/* ---- MAIN GARMENT STAGE GRID ---- */
+.lab-garment-layout {
+  width: 100%;
+  max-width: 1460px;
+  display: grid;
+  grid-template-columns: minmax(340px, 1.04fr) minmax(320px, 0.96fr);
+  gap: 3.4vw;
+  align-items: center;
+}
+
+.lab-garment-layout.has-rail-b {
+  grid-template-columns: auto minmax(320px, 1.04fr) minmax(320px, 0.96fr);
+  gap: 2.2vw;
+}
+
+.lab-garment-layout.has-rail-c {
+  grid-template-columns: minmax(340px, 1.04fr) minmax(320px, 0.96fr) auto;
+  gap: 2.2vw;
+}
+
+/* ---- VISUAL COLUMN + FRAME + REFINED PIP + ALTVIEWS ---- */
+.lab-visual-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lab-garment-frame {
+  position: relative;
+  height: min(69vh, 670px);
+  width: min(100%, calc(min(69vh, 670px) * 0.8));
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-editorial);
+  overflow: hidden;
+  background: var(--paper-ivory);
+  border: 1px solid var(--hairline-sage);
+}
+
+.lab-garment-frame.is-portrait-23 {
+  width: min(100%, calc(min(69vh, 670px) * 0.668));
+  aspect-ratio: 2 / 3;
+}
+
+.lab-garment-layout.has-variant-d .lab-garment-frame {
+  height: min(55vh, 520px);
+  width: min(100%, calc(min(55vh, 520px) * 0.8));
+}
+
+.lab-garment-layout.has-variant-d .lab-garment-frame.is-portrait-23 {
+  width: min(100%, calc(min(55vh, 520px) * 0.668));
+}
+
+/* Delicate corner PiP */
+.lab-pip-preview {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  width: 66px;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1.5px solid rgba(250, 248, 245, 0.92);
+  box-shadow: 0 6px 18px rgba(0, 30, 18, 0.14);
+  z-index: 8;
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity 0.4s ease, transform 0.4s var(--ease-cinematic);
+  background: var(--paper-ivory);
+  pointer-events: none;
+}
+
+.lab-pip-preview.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.lab-pip-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.lab-pip-target {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid var(--sahisa-peach);
+  background: var(--sahisa-green);
+  transform: translate(-50%, -50%);
+}
+
+/* Alternate views switcher under photo */
+.lab-altviews-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.lab-altview-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink-sage);
+  background: rgba(250, 248, 245, 0.65);
+  border: 1px solid var(--hairline-sage);
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.lab-altview-chip:hover {
+  border-color: var(--sahisa-green);
+  color: var(--sahisa-green-deep);
+}
+
+.lab-altview-chip.is-active {
+  background: var(--sahisa-green);
+  border-color: var(--sahisa-green);
+  color: var(--paper-ivory);
+}
+
+.lab-altview-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.72;
+}
+
+/* ---- THREE-ZONE EDITORIAL INFO COLUMN ---- */
+.lab-info-column {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+/* ZONE 1: Unified Compact Header */
+.lab-info-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--hairline-strong);
+}
+
+.lab-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: clamp(0.98rem, 1.05vw, 1.1rem);
+  font-weight: 500;
+  color: var(--sahisa-green);
+}
+
+.lab-title-palette-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+}
+
+.lab-garment-title {
+  font-size: clamp(1.95rem, 2.55vw, 2.65rem);
+  font-weight: 700;
+  color: var(--ink-botanical);
+  line-height: 1.2;
+}
+
+.lab-palette-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: clamp(0.96rem, 1.02vw, 1.08rem);
+  color: var(--ink-sage);
+}
+
+/* ZONE 2: Active Step Editorial Content */
+.lab-step-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.lab-step-active-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(1.28rem, 1.56vw, 1.68rem);
+  font-weight: 700;
+  color: var(--sahisa-green-deep);
+  line-height: 1.38;
+}
+
+.lab-step-body-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: opacity 0.3s var(--ease-cinematic), transform 0.3s var(--ease-cinematic);
+}
+
+.lab-step-body-content.is-updating {
+  opacity: 0.45;
+  transform: translateY(6px);
+}
+
+.lab-step-desc {
+  font-size: clamp(1.125rem, 1.25vw, 1.3rem);
+  line-height: 1.75;
+  color: var(--ink-botanical);
+  max-width: 58ch;
+}
+
+.lab-editorial-bullets {
+  border-top: 1px solid var(--hairline-sage);
+}
+
+.lab-editorial-bullet-row {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 12px;
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--hairline-sage);
+  align-items: baseline;
+}
+
+.lab-editorial-bullet-num {
+  font-size: clamp(1.02rem, 1.12vw, 1.18rem);
+  font-weight: 700;
+  color: var(--sahisa-green);
+}
+
+.lab-editorial-bullet-text {
+  font-size: clamp(1.08rem, 1.16vw, 1.2rem);
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--ink-sage);
+}
+
+/* ZONE 3: Luminous Ivory-Cream Spec Ticket Card */
+.lab-spec-card {
+  background: rgba(250, 248, 245, 0.78);
+  border: 1px solid var(--hairline-strong);
+  border-top: 3px solid var(--sahisa-green);
+  border-radius: var(--radius-editorial);
+  padding: 12px 18px 8px;
+}
+
+.lab-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 22px;
+}
+
+.lab-spec-row {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--hairline-sage);
+}
+
+.lab-spec-row:nth-last-child(-n + 2) {
+  border-bottom: none;
+}
+
+.lab-spec-label {
+  font-size: clamp(0.95rem, 1vw, 1.05rem);
+  color: var(--ink-sage);
+  margin-bottom: 2px;
+}
+
+.lab-spec-value {
+  font-size: clamp(1.08rem, 1.14vw, 1.18rem);
+  font-weight: 700;
+  color: var(--sahisa-green-deep);
+  line-height: 1.4;
+}
+
+/* ==========================================================
+   VARIANT A — HORIZONTAL STEP TITLE CAROUSEL
+   ========================================================== */
+.lab-carousel-shell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lab-carousel-arrow {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--hairline-strong);
+  background: rgba(250, 248, 245, 0.78);
+  color: var(--sahisa-green);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.lab-carousel-arrow:hover:not(:disabled) {
+  background: var(--sahisa-green);
+  color: var(--paper-ivory);
+}
+
+.lab-carousel-arrow:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.lab-carousel-arrow svg {
+  width: 16px;
+  height: 16px;
+}
+
+.lab-carousel-viewport {
+  position: relative;
+  flex: 1 1 0%;
+  min-width: 0;
+  overflow: clip;
+  padding: 6px 0;
+  -webkit-mask-image: linear-gradient(to left, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(to left, transparent 0%, #000 8%, #000 92%, transparent 100%);
+}
+
+.lab-carousel-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  width: max-content;
+  transition: transform 0.6s var(--ease-cinematic);
+  will-change: transform;
+}
+
+.lab-carousel-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  padding: 4px 8px;
+  opacity: 0.36;
+  transform: scale(0.92);
+  color: var(--ink-sage);
+  transition: opacity 0.45s ease, transform 0.5s var(--ease-cinematic), color 0.35s ease;
+}
+
+.lab-carousel-item:hover {
+  opacity: 0.72;
+}
+
+.lab-carousel-item.is-active {
+  opacity: 1;
+  transform: scale(1);
+  color: var(--sahisa-green-deep);
+}
+
+.lab-carousel-item .editorial-index-num.is-circle {
+  width: 34px;
+  height: 34px;
+  font-size: 1rem;
+  flex-shrink: 0;
+  transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+}
+
+.lab-carousel-item.is-active .editorial-index-num.is-circle {
+  background: var(--sahisa-green);
+  color: var(--sahisa-peach);
+  border-color: var(--sahisa-green);
+}
+
+.lab-carousel-title {
+  font-size: clamp(1.06rem, 1.24vw, 1.38rem);
+  font-weight: 700;
+}
+
+/* ==========================================================
+   VARIANT B & C — VERTICAL STEPPER RAILS
+   ========================================================== */
+.lab-vertical-rail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 10px 0;
+  min-width: 175px;
+  max-width: 215px;
+}
+
+.lab-vertical-rail::before {
+  content: "";
+  position: absolute;
+  top: 26px;
+  bottom: 26px;
+  right: 19px;
+  width: 1px;
+  background: var(--hairline-strong);
+  z-index: 0;
+}
+
+.lab-rail-step {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: right;
+  padding: 4px 0;
+  color: var(--ink-sage);
+  transition: color 0.25s ease, transform 0.25s var(--ease-cinematic);
+}
+
+.lab-rail-step:hover {
+  color: var(--sahisa-green-deep);
+}
+
+.lab-rail-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid var(--sahisa-green);
+  background: var(--paper-ivory);
+  color: var(--sahisa-green);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.98rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: background 0.3s ease, color 0.3s ease, transform 0.35s var(--ease-cinematic);
+}
+
+.lab-rail-step.is-active .lab-rail-badge {
+  background: var(--sahisa-green);
+  color: var(--sahisa-peach);
+  transform: scale(1.07);
+}
+
+.lab-rail-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lab-rail-title {
+  font-size: 0.96rem;
+  font-weight: 500;
+  line-height: 1.38;
+  transition: font-weight 0.2s ease, color 0.25s ease;
+}
+
+.lab-rail-step.is-active .lab-rail-title {
+  font-weight: 700;
+  color: var(--sahisa-green-deep);
+}
+
+.lab-rail-sub {
+  font-size: 0.78rem;
+  color: var(--ink-sage);
+  opacity: 0.85;
+}
+
+/* ==========================================================
+   VARIANT D — COMPACT STEP & THUMBNAIL STRIP UNDER PHOTO
+   ========================================================== */
+.lab-thumb-strip {
+  width: 100%;
+  max-width: calc(min(74vh, 720px) * 0.96);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.lab-thumb-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-md);
+  background: rgba(250, 248, 245, 0.72);
+  border: 1px solid var(--hairline-sage);
+  text-align: right;
+  min-width: 0;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s var(--ease-cinematic);
+}
+
+.lab-thumb-card:hover {
+  border-color: var(--sahisa-green);
+  transform: translateY(-1px);
+}
+
+.lab-thumb-card.is-active {
+  background: var(--sahisa-green);
+  border-color: var(--sahisa-green);
+  color: var(--paper-ivory);
+}
+
+.lab-thumb-media {
+  position: relative;
+  width: 36px;
+  height: 44px;
+  border-radius: 6px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--linen-wash);
+  border: 1px solid rgba(0, 77, 48, 0.18);
+}
+
+.lab-thumb-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lab-thumb-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lab-thumb-num {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--sahisa-green);
+}
+
+.lab-thumb-card.is-active .lab-thumb-num {
+  color: var(--sahisa-peach);
+}
+
+.lab-thumb-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.28;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* ---- RESPONSIVE (< 1060px) ---- */
+@media (max-width: 1060px) {
+  .lab-garment-layout,
+  .lab-garment-layout.has-rail-b,
+  .lab-garment-layout.has-rail-c {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .lab-garment-frame,
+  .lab-garment-frame.is-portrait-23 {
+    height: auto;
+    width: min(88vw, 440px);
+  }
+
+  .lab-vertical-rail {
+    flex-direction: row;
+    flex-wrap: wrap;
+    max-width: none;
+    min-width: 0;
+    justify-content: center;
+    gap: 10px 14px;
+    padding: 6px 0;
+  }
+
+  .lab-vertical-rail::before {
+    display: none;
+  }
+
+  .lab-rail-step {
+    background: rgba(250, 248, 245, 0.72);
+    border: 1px solid var(--hairline-sage);
+    border-radius: 999px;
+    padding: 5px 12px 5px 14px;
+  }
+
+  .lab-rail-step.is-active {
+    border-color: var(--sahisa-green);
+    background: rgba(250, 248, 245, 0.96);
+  }
+
+  .lab-rail-sub {
+    display: none;
+  }
+
+  .lab-thumb-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: min(92vw, 480px);
+  }
+
+  .lab-spec-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lab-spec-row:nth-last-child(-n + 2) {
+    border-bottom: 1px solid var(--hairline-sage);
+  }
+
+  .lab-spec-row:last-child {
+    border-bottom: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-carousel-track,
+  .lab-carousel-item,
+  .lab-step-body-content,
+  .lab-pip-preview,
+  .garment-zoom-layer,
+  .garment-macro-layer {
+    transition-duration: 0.01ms !important;
+  }
+}
