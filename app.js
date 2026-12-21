@@ -504,12 +504,48 @@
   function buildEditorialListHtml(slide, animateMorph) {
     const parentHtml = slide.parentContext
       ? `
-        <div class="editorial-promoted-parent ${animateMorph ? "is-morph-enter" : ""}">
-          <span class="editorial-index-num is-circle">${slide.parentContext.num}</span>
-          <span>${slide.parentContext.title}</span>
+        <div class="editorial-promoted-parent" data-morph-key="basis-2">
+          <span class="editorial-index-num is-circle" data-morph-part="badge">${slide.parentContext.num}</span>
+          <span class="editorial-promoted-title" data-morph-part="title">${slide.parentContext.title}</span>
         </div>
       `
       : "";
+
+    if (slide.layout === "inspiration-chart") {
+      const cards = slide.cards || [];
+      const topCard = cards[0];
+      const subCards = cards.slice(1, 4);
+      return `
+        ${parentHtml}
+        <div class="inspiration-chart-wrap">
+          ${
+            slide.chartLead
+              ? `<div class="inspiration-chart-caption reveal-stagger" style="--stagger-idx: 0;">${slide.chartLead}</div>`
+              : ""
+          }
+          ${
+            topCard
+              ? `
+            <div class="inspiration-umbrella-box reveal-stagger" style="--stagger-idx: 0;">
+              <h2>${topCard.title}</h2>
+            </div>
+          `
+              : ""
+          }
+          <div class="inspiration-sub-grid">
+            ${subCards
+              .map(
+                (c, idx) => `
+              <div class="inspiration-sub-box reveal-stagger" style="--stagger-idx: ${idx + 1};">
+                <h2>${c.title}</h2>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        </div>
+      `;
+    }
 
     if (slide.layout === "flow") {
       const flowArrowSvg = `
@@ -541,6 +577,7 @@
     }
 
     const hasHighlight = typeof slide.activeCardIdx === "number";
+    const delayBase = slide.parentContext && animateMorph ? "0.38s" : "0.14s";
     return `
       ${parentHtml}
       <div class="editorial-index-list ${slide.titleOnlyCards ? "is-title-only" : ""}">
@@ -551,11 +588,15 @@
                 ? "is-highlighted"
                 : "is-dimmed"
               : "";
+            const morphKey = slide.continuityGroup && !slide.parentContext ? `basis-${idx + 1}` : "";
+            const skipStaggerForMorph = animateMorph && morphKey === "basis-2";
             return `
-            <div class="editorial-index-item reveal-stagger ${hlCls}" style="--stagger-idx: ${idx};">
-              <span class="editorial-index-num ${slide.circleSteps ? "is-circle" : ""}">${c.num}</span>
+            <div class="editorial-index-item ${skipStaggerForMorph ? "" : "reveal-stagger"} ${hlCls}" ${
+              morphKey ? `data-morph-key="${morphKey}"` : ""
+            } style="--stagger-idx: ${idx}; --stagger-delay-base: ${delayBase};">
+              <span class="editorial-index-num ${slide.circleSteps ? "is-circle" : ""}" data-morph-part="badge">${c.num}</span>
               <div>
-                <h2>${c.title}</h2>
+                <h2 data-morph-part="title">${c.title}</h2>
                 ${!slide.titleOnlyCards && c.desc ? `<p>${c.desc}</p>` : ""}
               </div>
             </div>
@@ -1609,8 +1650,57 @@
     if (canReuseEditorialContinuity) {
       const spreadEl = document.getElementById("stage-editorial-spread");
       const listCol = document.getElementById("stage-editorial-list-col");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let oldSnap = null;
+      if (!reducedMotion && listCol) {
+        const oldAnchor = listCol.querySelector('[data-morph-key="basis-2"]');
+        const oldBadge = oldAnchor?.querySelector('[data-morph-part="badge"]');
+        const oldTitle = oldAnchor?.querySelector('[data-morph-part="title"]');
+        if (oldBadge && oldTitle) {
+          oldSnap = {
+            badgeRect: oldBadge.getBoundingClientRect(),
+            titleRect: oldTitle.getBoundingClientRect(),
+            titleFontSize: parseFloat(getComputedStyle(oldTitle).fontSize) || 24,
+          };
+        }
+      }
       if (spreadEl) spreadEl.classList.add("is-continuing");
-      if (listCol) listCol.innerHTML = buildEditorialListHtml(slide, true);
+      if (listCol) {
+        listCol.innerHTML = buildEditorialListHtml(slide, true);
+        if (oldSnap) {
+          const newAnchor = listCol.querySelector('[data-morph-key="basis-2"]');
+          const newBadge = newAnchor?.querySelector('[data-morph-part="badge"]');
+          const newTitle = newAnchor?.querySelector('[data-morph-part="title"]');
+          if (newBadge && newTitle) {
+            const newBadgeRect = newBadge.getBoundingClientRect();
+            const newTitleRect = newTitle.getBoundingClientRect();
+            const newTitleFontSize = parseFloat(getComputedStyle(newTitle).fontSize) || 24;
+            const bDx =
+              oldSnap.badgeRect.left + oldSnap.badgeRect.width / 2 - (newBadgeRect.left + newBadgeRect.width / 2);
+            const bDy =
+              oldSnap.badgeRect.top + oldSnap.badgeRect.height / 2 - (newBadgeRect.top + newBadgeRect.height / 2);
+            const bScale = newBadgeRect.width ? oldSnap.badgeRect.width / newBadgeRect.width : 1;
+            const tDx = oldSnap.titleRect.right - newTitleRect.right;
+            const tDy =
+              oldSnap.titleRect.top + oldSnap.titleRect.height / 2 - (newTitleRect.top + newTitleRect.height / 2);
+            const tScale = newTitleFontSize ? oldSnap.titleFontSize / newTitleFontSize : 1;
+
+            newBadge.style.transition = "none";
+            newBadge.style.transform = `translate3d(${bDx.toFixed(2)}px, ${bDy.toFixed(2)}px, 0) scale(${bScale.toFixed(3)})`;
+            newTitle.style.transition = "none";
+            newTitle.style.transformOrigin = "right center";
+            newTitle.style.transform = `translate3d(${tDx.toFixed(2)}px, ${tDy.toFixed(2)}px, 0) scale(${tScale.toFixed(3)})`;
+            void listCol.offsetWidth;
+            requestAnimationFrame(() => {
+              const easing = "transform 0.68s cubic-bezier(0.22, 1, 0.36, 1)";
+              newBadge.style.transition = easing;
+              newBadge.style.transform = "translate3d(0, 0, 0) scale(1)";
+              newTitle.style.transition = easing;
+              newTitle.style.transform = "translate3d(0, 0, 0) scale(1)";
+            });
+          }
+        }
+      }
       updateStageMetaIndicators();
       renderedStageSlideIdx = state.slideIdx;
       return;
