@@ -148,6 +148,7 @@
   let renderedStageSlideIdx = -1;
   let activeMacroSrc = "";
   let macroRevealTimer = null;
+  let stepSwapTimer = null;
   let hintDismissed = false;
   let hintAutoHideTimer = null;
   let coverCollageTimer = null;
@@ -197,7 +198,14 @@
       lastCalibration = null;
       stageVideoStatus = "آماده پخش";
     }
-    render();
+    if (mode === "stage" || mode === "solo") {
+    window.addEventListener("resize", () => {
+      const cur = DECK.slides[state.slideIdx];
+      if (cur && cur.type === "garment") syncGarmentCarouselPosition(true);
+    });
+  }
+
+  render();
     if (shouldBroadcast) broadcastState();
   }
 
@@ -300,7 +308,20 @@
   function handleIncomingSync(msg, sourceWin) {
     if (!msg || !msg.type) return;
     if (msg.type === "STATE_SYNC" && mode === "stage") {
+      if (
+        msg.state &&
+        msg.state.stepIdx === state.stepIdx &&
+        msg.state.slideIdx === state.slideIdx &&
+        msg.state.detailIdx === state.detailIdx &&
+        msg.state.altViewIdx === state.altViewIdx &&
+        msg.state.phase === state.phase &&
+        msg.state.blankStage === state.blankStage
+      ) {
+        return;
+      }
       applyState(msg.state, false);
+    } else if (msg.type === "STAGE_JUMP" && mode === "presenter") {
+      jumpToSlide(msg.slideIdx, msg.detailIdx, -1);
     } else if (msg.type === "VIDEO_CMD" && mode === "stage") {
       executeVideoCommand(msg.cmd);
     } else if ((msg.type === "STAGE_READY" || msg.type === "REQUEST_STATE") && mode === "presenter") {
@@ -409,96 +430,184 @@
     return text.replace(/(@[A-Za-z0-9_.]+|sahisa\.ir|https:\/\/sahisa\.ir)/g, '<bdi dir="ltr">$1</bdi>');
   }
 
-  function buildGarmentInfoHtml(slide, activeDetail, activeAlt, interactiveTabs) {
-    const stepTabsHtml = interactiveTabs
-      ? `
-      <div class="stage-step-rail">
-        <button type="button" data-step-detail="-1" class="stage-step-tab ${
-          !activeDetail ? "is-active" : ""
-        }">نمای کامل</button>
-        ${(slide.details || [])
-          .map(
-            (d, idx) => `
-          <button type="button" data-step-detail="${idx}" class="stage-step-tab ${
-            state.detailIdx === idx ? "is-active" : ""
-          }">${toFa(idx + 1)}. ${d.title}</button>
-        `
-          )
-          .join("")}
-      </div>
-    `
-      : "";
+  function getGarmentSteps(slide) {
+    return [
+      {
+        detailIdx: -1,
+        numLabel: "کل",
+        fullTitle: "نمای کامل مدل",
+      },
+      ...(slide.details || []).map((d, idx) => ({
+        detailIdx: idx,
+        numLabel: toFa(idx + 1),
+        fullTitle: d.title,
+      })),
+    ];
+  }
 
+  function buildGarmentCarouselHtml(steps, activeDetailIdx) {
     return `
-      <div class="garment-meta-strip">
-        <span>${slide.roleTag}</span>
-        ${slide.code ? `<span class="meta-sep">·</span><span>${slide.code}</span>` : ""}
-        ${activeAlt ? `<span class="meta-sep">·</span><span>${activeAlt.label}</span>` : ""}
-      </div>
-
-      <h1 class="garment-title">${slide.name}</h1>
-
-      <div class="garment-context-bar">
-        ${(slide.palette || [])
-          .map(
-            (p) => `
-          <span class="swatch-item">
-            <span class="swatch-dot" style="background:${p.hex};"></span>
-            ${p.name}
-          </span>
-        `
-          )
-          .join("")}
-      </div>
-
-      ${
-        activeDetail
-          ? `
-        <div class="detail-panel">
-          <h2 class="detail-panel-title">${activeDetail.title}</h2>
-          <p class="detail-panel-desc">${activeDetail.description}</p>
-          ${
-            activeDetail.bullets && activeDetail.bullets.length
-              ? `
-            <ul class="detail-bullets-grid">
-              ${activeDetail.bullets.map((b) => `<li>${b}</li>`).join("")}
-            </ul>
-          `
-              : ""
-          }
-          <div class="spec-ledger">
-            ${(activeDetail.specs || [])
+      <div class="garment-carousel-shell" role="region" aria-label="کاروسل گام‌های مدل">
+        <button type="button" id="stage-carousel-prev" class="garment-carousel-arrow" aria-label="گام قبلی" ${
+          activeDetailIdx <= -1 ? "disabled" : ""
+        }>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <div id="stage-carousel-viewport" class="garment-carousel-viewport">
+          <div id="stage-carousel-track" class="garment-carousel-track">
+            ${steps
               .map(
-                (sp) => `
-              <div class="spec-ledger-row">
-                <div class="spec-label">${sp.label}</div>
-                <div class="spec-value">${sp.value}</div>
-              </div>
+                (st) => `
+              <button
+                type="button"
+                class="garment-carousel-item ${st.detailIdx === activeDetailIdx ? "is-active" : ""}"
+                data-step-target="${st.detailIdx}"
+                aria-current="${st.detailIdx === activeDetailIdx ? "step" : "false"}"
+              >
+                <span class="editorial-index-num is-circle">${st.numLabel}</span>
+                <span class="garment-carousel-title">${st.fullTitle}</span>
+              </button>
             `
               )
               .join("")}
           </div>
         </div>
-      `
-          : `
-        <p class="garment-summary">${activeAlt ? activeAlt.note : slide.summary}</p>
-        <div class="spec-ledger">
-          ${(slide.overviewTags || [])
+        <button type="button" id="stage-carousel-next" class="garment-carousel-arrow" aria-label="گام بعدی" ${
+          activeDetailIdx >= steps.length - 2 ? "disabled" : ""
+        }>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+    `;
+  }
+
+  function buildGarmentMetaRowHtml(slide, activeAlt) {
+    return `
+      <span>${slide.roleTag}</span>
+      ${slide.code ? `<span class="meta-sep">·</span><span>${slide.code}</span>` : ""}
+      ${activeAlt ? `<span class="meta-sep">·</span><span>${activeAlt.label}</span>` : ""}
+    `;
+  }
+
+  function buildGarmentStepBodyHtml(slide, activeDetail, activeAlt) {
+    if (!activeDetail) {
+      return `<p class="garment-step-desc">${activeAlt ? activeAlt.note : slide.summary}</p>`;
+    }
+    const bullets = activeDetail.bullets || [];
+    return `
+      <p class="garment-step-desc">${activeDetail.description}</p>
+      ${
+        bullets.length
+          ? `
+        <div class="garment-editorial-bullets">
+          ${bullets
             .map(
-              (t) => `
-            <div class="spec-ledger-row">
-              <div class="spec-label">${t.label}</div>
-              <div class="spec-value">${t.value}</div>
+              (b, idx) => `
+            <div class="garment-editorial-bullet-row">
+              <span class="garment-editorial-bullet-num">${toFa(idx + 1)}</span>
+              <span class="garment-editorial-bullet-text">${b}</span>
             </div>
           `
             )
             .join("")}
         </div>
       `
+          : ""
       }
-
-      ${stepTabsHtml}
     `;
+  }
+
+  function buildGarmentSpecGridHtml(slide, activeDetail) {
+    const items = activeDetail ? activeDetail.specs || [] : slide.overviewTags || [];
+    return items
+      .map(
+        (sp) => `
+      <div class="spec-ledger-row">
+        <div class="spec-label">${sp.label}</div>
+        <div class="spec-value">${sp.value}</div>
+      </div>
+    `
+      )
+      .join("");
+  }
+
+  function buildGarmentInfoHtml(slide, activeDetail, activeAlt) {
+    const steps = getGarmentSteps(slide);
+    return `
+      <div class="garment-info-header">
+        <div id="stage-garment-meta-row" class="garment-meta-row">
+          ${buildGarmentMetaRowHtml(slide, activeAlt)}
+        </div>
+        <div class="garment-title-palette-row">
+          <h1 class="garment-title">${slide.name}</h1>
+          <div class="garment-palette-strip">
+            ${(slide.palette || [])
+              .map(
+                (p) => `
+              <span class="swatch-item">
+                <span class="swatch-dot" style="background:${p.hex};"></span>
+                <span>${p.name}</span>
+              </span>
+            `
+              )
+              .join("")}
+          </div>
+        </div>
+      </div>
+
+      <div class="garment-step-zone">
+        ${buildGarmentCarouselHtml(steps, activeDetail ? state.detailIdx : -1)}
+        <div id="stage-step-body-content" class="garment-step-body-content">
+          ${buildGarmentStepBodyHtml(slide, activeDetail, activeAlt)}
+        </div>
+      </div>
+
+      <div class="garment-spec-card">
+        <div id="stage-spec-grid" class="spec-ledger">
+          ${buildGarmentSpecGridHtml(slide, activeDetail)}
+        </div>
+      </div>
+    `;
+  }
+
+  function syncGarmentCarouselPosition(immediate) {
+    const viewport = document.getElementById("stage-carousel-viewport");
+    const track = document.getElementById("stage-carousel-track");
+    if (!viewport || !track) return;
+
+    viewport.scrollLeft = 0;
+    const items = Array.from(track.querySelectorAll(".garment-carousel-item"));
+    const targetDetailIdx = state.detailIdx >= 0 ? state.detailIdx : -1;
+    const activeIdx = items.findIndex((el) => Number(el.dataset.stepTarget) === targetDetailIdx);
+    if (activeIdx < 0) return;
+
+    const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 28;
+    let rightOffset = 0;
+    for (let i = 0; i < activeIdx; i += 1) {
+      rightOffset += items[i].offsetWidth + gap;
+    }
+    const activeEl = items[activeIdx];
+    const vpRect = viewport.getBoundingClientRect();
+    const vpCenter = vpRect.left + vpRect.width / 2;
+    const naturalCenter = vpRect.right - (rightOffset + activeEl.offsetWidth / 2);
+    const deltaX = vpCenter - naturalCenter;
+
+    if (immediate) {
+      track.style.transition = "none";
+      track.style.transform = `translateX(${deltaX.toFixed(1)}px)`;
+      void track.offsetWidth;
+      requestAnimationFrame(() => {
+        track.style.transition = "";
+      });
+    } else {
+      requestAnimationFrame(() => {
+        track.style.transform = `translateX(${deltaX.toFixed(1)}px)`;
+      });
+    }
   }
 
   function buildEditorialListHtml(slide, animateMorph) {
@@ -752,7 +861,7 @@
           </div>
 
           <div id="stage-garment-info" class="garment-info-column">
-            ${buildGarmentInfoHtml(slide, activeDetail, activeAlt, isSolo)}
+            ${buildGarmentInfoHtml(slide, activeDetail, activeAlt)}
           </div>
         </div>
       `;
@@ -895,12 +1004,14 @@
     else macroRevealTimer = setTimeout(startLoad, 620);
   }
 
-  function updateMountedGarmentStage(isSolo) {
+  function updateMountedGarmentStage(isSolo, immediate = false) {
     const slide = DECK.slides[state.slideIdx];
     if (!slide || slide.type !== "garment") return;
 
-    const hasDetail = state.detailIdx >= 0 && slide.details[state.detailIdx];
-    const activeDetail = hasDetail ? slide.details[state.detailIdx] : null;
+    const details = slide.details || [];
+    const hasDetail = state.detailIdx >= 0 && details[state.detailIdx];
+    const activeDetail = hasDetail ? details[state.detailIdx] : null;
+    const activeDetailIdx = activeDetail ? state.detailIdx : -1;
     const activeAlt =
       state.altViewIdx >= 0 && slide.altViews && slide.altViews[state.altViewIdx]
         ? slide.altViews[state.altViewIdx]
@@ -914,7 +1025,9 @@
     const pip = document.getElementById("stage-pip-preview");
     const pipImg = document.getElementById("stage-pip-img");
     const pipTarget = document.getElementById("stage-pip-target");
-    const infoCol = document.getElementById("stage-garment-info");
+    const metaRow = document.getElementById("stage-garment-meta-row");
+    const bodyEl = document.getElementById("stage-step-body-content");
+    const specGrid = document.getElementById("stage-spec-grid");
     const progressFill = document.getElementById("stage-progress-fill");
 
     if (!zoomLayer || !mainImg) return;
@@ -941,9 +1054,13 @@
       ? computeZoomTransform(activeDetail)
       : "translate3d(0%, 0%, 0) scale(1)";
 
-    requestAnimationFrame(() => {
+    if (immediate) {
       zoomLayer.style.transform = nextTransform;
-    });
+    } else {
+      requestAnimationFrame(() => {
+        zoomLayer.style.transform = nextTransform;
+      });
+    }
 
     const nextMacroUrl = activeDetail && activeDetail.macroImage ? activeDetail.macroImage : "";
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -957,7 +1074,13 @@
       } else {
         activeMacroSrc = nextMacroUrl;
         macroLayer.classList.remove("is-active");
-        revealDecodedMacro(macroLayer, macroImg, nextMacroUrl, activeDetail.title, reducedMotion);
+        revealDecodedMacro(
+          macroLayer,
+          macroImg,
+          nextMacroUrl,
+          activeDetail.title,
+          immediate || reducedMotion
+        );
       }
     }
 
@@ -969,9 +1092,43 @@
       }
     }
 
-    if (infoCol) {
-      infoCol.innerHTML = buildGarmentInfoHtml(slide, activeDetail, activeAlt, isSolo);
-      if (isSolo) wireSoloStepTabs();
+    if (metaRow) {
+      metaRow.innerHTML = buildGarmentMetaRowHtml(slide, activeAlt);
+    }
+
+    // Update mounted carousel active state & smooth translateX without destroying DOM
+    document.querySelectorAll(".garment-carousel-item[data-step-target]").forEach((btn) => {
+      const targetIdx = Number(btn.dataset.stepTarget);
+      const isAct = targetIdx === activeDetailIdx;
+      btn.classList.toggle("is-active", isAct);
+      btn.setAttribute("aria-current", isAct ? "step" : "false");
+    });
+
+    const prevArrow = document.getElementById("stage-carousel-prev");
+    const nextArrow = document.getElementById("stage-carousel-next");
+    if (prevArrow) prevArrow.disabled = activeDetailIdx <= -1;
+    if (nextArrow) nextArrow.disabled = activeDetailIdx >= details.length - 1;
+    syncGarmentCarouselPosition(immediate);
+
+    if (stepSwapTimer) {
+      clearTimeout(stepSwapTimer);
+      stepSwapTimer = null;
+    }
+
+    if (immediate || reducedMotion) {
+      if (bodyEl) bodyEl.innerHTML = buildGarmentStepBodyHtml(slide, activeDetail, activeAlt);
+      if (specGrid) specGrid.innerHTML = buildGarmentSpecGridHtml(slide, activeDetail);
+    } else {
+      if (bodyEl) bodyEl.classList.add("is-updating");
+      stepSwapTimer = setTimeout(() => {
+        if (bodyEl) {
+          bodyEl.innerHTML = buildGarmentStepBodyHtml(slide, activeDetail, activeAlt);
+          bodyEl.classList.remove("is-updating");
+        }
+        if (specGrid) {
+          specGrid.innerHTML = buildGarmentSpecGridHtml(slide, activeDetail);
+        }
+      }, 110);
     }
 
     if (progressFill) {
@@ -980,12 +1137,33 @@
     }
   }
 
-  function wireSoloStepTabs() {
-    document.querySelectorAll(".stage-step-tab[data-step-detail]").forEach((btn) => {
-      btn.onclick = () => {
-        jumpToSlide(state.slideIdx, Number(btn.dataset.stepDetail), -1);
-      };
+  function triggerGarmentDetailStep(targetDetailIdx) {
+    const slide = DECK.slides[state.slideIdx];
+    if (!slide || slide.type !== "garment") return;
+    const maxIdx = (slide.details || []).length - 1;
+    const clamped = Math.max(-1, Math.min(maxIdx, targetDetailIdx));
+    jumpToSlide(state.slideIdx, clamped);
+    if (mode === "stage") {
+      postMessageDual(null, {
+        type: "STAGE_JUMP",
+        slideIdx: state.slideIdx,
+        detailIdx: clamped,
+      });
+    }
+  }
+
+  function wireGarmentCarouselEvents() {
+    document.querySelectorAll(".garment-carousel-item[data-step-target]").forEach((btn) => {
+      btn.onclick = () => triggerGarmentDetailStep(Number(btn.dataset.stepTarget));
     });
+    const carPrev = document.getElementById("stage-carousel-prev");
+    const carNext = document.getElementById("stage-carousel-next");
+    if (carPrev) {
+      carPrev.onclick = () => triggerGarmentDetailStep((state.detailIdx >= 0 ? state.detailIdx : -1) - 1);
+    }
+    if (carNext) {
+      carNext.onclick = () => triggerGarmentDetailStep((state.detailIdx >= 0 ? state.detailIdx : -1) + 1);
+    }
   }
 
   /* =================================================
@@ -1607,7 +1785,7 @@
       document.getElementById("stage-zoom-layer");
 
     if (canReuseGarmentDom) {
-      updateMountedGarmentStage(isSolo);
+      updateMountedGarmentStage(isSolo, false);
       return;
     }
 
@@ -1707,6 +1885,10 @@
     }
 
     stopCoverCollageCycle();
+    if (stepSwapTimer) {
+      clearTimeout(stepSwapTimer);
+      stepSwapTimer = null;
+    }
     activeMacroSrc = "";
     const app = document.getElementById("app");
     const showHint = !isSolo && !document.fullscreenElement && !hintDismissed;
@@ -1745,14 +1927,15 @@
       startCoverCollageCycle(slide.collageImages);
     }
     if (slide.type === "garment" && !state.blankStage) {
-      updateMountedGarmentStage(isSolo);
+      wireGarmentCarouselEvents();
+      updateMountedGarmentStage(isSolo, true);
+      document.fonts?.ready?.then(() => syncGarmentCarouselPosition(true));
     }
     if (slide.type === "video" && !state.blankStage) {
       wireStageVideoElement();
     }
 
     if (isSolo) {
-      wireSoloStepTabs();
       document.getElementById("solo-prev").onclick = prevStep;
       document.getElementById("solo-next").onclick = nextStep;
       const zBtn = document.getElementById("solo-zoomout");
@@ -1809,6 +1992,13 @@
 
   if (mode === "stage") {
     postMessageDual(null, { type: "STAGE_READY" });
+  }
+
+  if (mode === "stage" || mode === "solo") {
+    window.addEventListener("resize", () => {
+      const cur = DECK.slides[state.slideIdx];
+      if (cur && cur.type === "garment") syncGarmentCarouselPosition(true);
+    });
   }
 
   render();
