@@ -152,6 +152,7 @@
   let hintDismissed = false;
   let hintAutoHideTimer = null;
   let coverCollageTimer = null;
+  let lastHandledVideoCmdId = "";
 
   const LS_SYNC_KEY = "sahisa-deck-main-sync-ls";
   const channel =
@@ -180,15 +181,29 @@
   }
 
   function sendVideoCommand(cmd) {
-    if (mode === "solo") {
+    if (mode === "solo" || mode === "stage") {
       executeVideoCommand(cmd);
       return;
     }
-    const payload = { type: "VIDEO_CMD", cmd, ts: Date.now() };
+    const cmdId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const payload = { type: "VIDEO_CMD", cmd, cmdId, ts: Date.now() };
     postMessageDual(null, payload);
     try {
       localStorage.setItem(LS_SYNC_KEY + "-vcmd", JSON.stringify(payload));
     } catch (_) {}
+  }
+
+  function isSameSyncState(a, b) {
+    return Boolean(
+      a &&
+        b &&
+        a.stepIdx === b.stepIdx &&
+        a.slideIdx === b.slideIdx &&
+        a.detailIdx === b.detailIdx &&
+        a.altViewIdx === b.altViewIdx &&
+        a.phase === b.phase &&
+        a.blankStage === b.blankStage
+    );
   }
 
   function applyState(nextState, shouldBroadcast = true) {
@@ -198,15 +213,18 @@
       lastCalibration = null;
       stageVideoStatus = "آماده پخش";
     }
-    if (mode === "stage" || mode === "solo") {
-    window.addEventListener("resize", () => {
-      const cur = DECK.slides[state.slideIdx];
-      if (cur && cur.type === "garment") syncGarmentCarouselPosition(true);
-    });
-  }
-
-  render();
-    if (shouldBroadcast) broadcastState();
+    render();
+    if (shouldBroadcast) {
+      if (mode === "presenter") {
+        broadcastState();
+      } else if (mode === "stage") {
+        const payload = { type: "STAGE_STATE_SYNC", state, ts: Date.now() };
+        postMessageDual(null, payload);
+        try {
+          localStorage.setItem(LS_SYNC_KEY + "-stage", JSON.stringify(payload));
+        } catch (_) {}
+      }
+    }
   }
 
   function goToTimelineStep(idx) {
@@ -247,9 +265,15 @@
 
   function zoomOutCurrent() {
     const currentSlide = DECK.slides[state.slideIdx];
-    if (currentSlide && currentSlide.type === "garment") {
+    if (
+      currentSlide &&
+      currentSlide.type === "garment" &&
+      (state.detailIdx >= 0 || state.altViewIdx >= 0)
+    ) {
       jumpToSlide(state.slideIdx, -1, -1);
+      return true;
     }
+    return false;
   }
 
   function toggleBlankStage() {
@@ -308,21 +332,16 @@
   function handleIncomingSync(msg, sourceWin) {
     if (!msg || !msg.type) return;
     if (msg.type === "STATE_SYNC" && mode === "stage") {
-      if (
-        msg.state &&
-        msg.state.stepIdx === state.stepIdx &&
-        msg.state.slideIdx === state.slideIdx &&
-        msg.state.detailIdx === state.detailIdx &&
-        msg.state.altViewIdx === state.altViewIdx &&
-        msg.state.phase === state.phase &&
-        msg.state.blankStage === state.blankStage
-      ) {
-        return;
-      }
+      if (isSameSyncState(msg.state, state)) return;
+      applyState(msg.state, false);
+    } else if (msg.type === "STAGE_STATE_SYNC" && mode === "presenter") {
+      if (isSameSyncState(msg.state, state)) return;
       applyState(msg.state, false);
     } else if (msg.type === "STAGE_JUMP" && mode === "presenter") {
       jumpToSlide(msg.slideIdx, msg.detailIdx, -1);
     } else if (msg.type === "VIDEO_CMD" && mode === "stage") {
+      if (msg.cmdId && msg.cmdId === lastHandledVideoCmdId) return;
+      if (msg.cmdId) lastHandledVideoCmdId = msg.cmdId;
       executeVideoCommand(msg.cmd);
     } else if ((msg.type === "STAGE_READY" || msg.type === "REQUEST_STATE") && mode === "presenter") {
       if (sourceWin && !sourceWin.closed) stageWindow = sourceWin;
@@ -350,12 +369,21 @@
     if (ev.key === LS_SYNC_KEY && ev.newValue && mode === "stage") {
       try {
         const parsed = JSON.parse(ev.newValue);
-        if (parsed.type === "STATE_SYNC") applyState(parsed.state, false);
+        if (parsed.type === "STATE_SYNC" && !isSameSyncState(parsed.state, state)) {
+          applyState(parsed.state, false);
+        }
+      } catch (_) {}
+    } else if (ev.key === LS_SYNC_KEY + "-stage" && ev.newValue && mode === "presenter") {
+      try {
+        const parsed = JSON.parse(ev.newValue);
+        if (parsed.type === "STAGE_STATE_SYNC" && !isSameSyncState(parsed.state, state)) {
+          applyState(parsed.state, false);
+        }
       } catch (_) {}
     } else if (ev.key === LS_SYNC_KEY + "-vcmd" && ev.newValue && mode === "stage") {
       try {
         const parsed = JSON.parse(ev.newValue);
-        if (parsed.type === "VIDEO_CMD") executeVideoCommand(parsed.cmd);
+        if (parsed.type === "VIDEO_CMD") handleIncomingSync(parsed, null);
       } catch (_) {}
     }
   });
@@ -369,31 +397,35 @@
   }
 
   window.addEventListener("keydown", (e) => {
-    if (mode === "stage") return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const targetEl = e.target;
     if (targetEl && targetEl.closest("input, textarea, select, [contenteditable]")) return;
     if (e.key === " " && targetEl && targetEl.closest("button, a")) return;
 
+    const keyLower = (e.key || "").toLowerCase();
+    const code = e.code || "";
     const curSlide = DECK.slides[state.slideIdx];
+
     if (["ArrowLeft", "PageDown", " "].includes(e.key)) {
       e.preventDefault();
       nextStep();
     } else if (["ArrowRight", "PageUp"].includes(e.key)) {
       e.preventDefault();
       prevStep();
-    } else if (e.key === "Escape" || e.key.toLowerCase() === "z") {
-      e.preventDefault();
-      zoomOutCurrent();
-    } else if (e.key.toLowerCase() === "b") {
+    } else if (e.key === "Escape" || code === "KeyZ" || keyLower === "z") {
+      if (zoomOutCurrent() || code === "KeyZ" || keyLower === "z") {
+        e.preventDefault();
+      }
+    } else if (code === "KeyB" || keyLower === "b") {
       e.preventDefault();
       toggleBlankStage();
-    } else if (curSlide && curSlide.type === "video" && e.key.toLowerCase() === "p") {
+    } else if (curSlide && curSlide.type === "video" && (code === "KeyP" || keyLower === "p")) {
       e.preventDefault();
       sendVideoCommand("toggle");
-    } else if (curSlide && curSlide.type === "video" && e.key.toLowerCase() === "r") {
+    } else if (curSlide && curSlide.type === "video" && (code === "KeyR" || keyLower === "r")) {
       e.preventDefault();
       sendVideoCommand("restart");
-    } else if (curSlide && curSlide.type === "video" && e.key.toLowerCase() === "m") {
+    } else if (curSlide && curSlide.type === "video" && (code === "KeyM" || keyLower === "m")) {
       e.preventDefault();
       sendVideoCommand("mute");
     }
