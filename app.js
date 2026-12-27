@@ -396,40 +396,56 @@
     });
   }
 
-  window.addEventListener("keydown", (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const targetEl = e.target;
-    if (targetEl && targetEl.closest("input, textarea, select, [contenteditable]")) return;
-    if (e.key === " " && targetEl && targetEl.closest("button, a")) return;
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const targetEl = e.target;
+      const inEditable =
+        targetEl && targetEl.closest && targetEl.closest("input, textarea, select, [contenteditable]");
+      if (inEditable) return;
+      const onActionControl = targetEl && targetEl.closest && targetEl.closest("button, a");
+      if ((e.key === " " || e.key === "Enter") && onActionControl) return;
 
-    const keyLower = (e.key || "").toLowerCase();
-    const code = e.code || "";
-    const curSlide = DECK.slides[state.slideIdx];
+      const keyLower = (e.key || "").toLowerCase();
+      const code = e.code || "";
+      const curSlide = DECK.slides[state.slideIdx];
+      const canStageArrowVertical =
+        (mode === "stage" || mode === "solo") &&
+        document.documentElement.scrollHeight <= window.innerHeight + 4;
 
-    if (["ArrowLeft", "PageDown", " "].includes(e.key)) {
-      e.preventDefault();
-      nextStep();
-    } else if (["ArrowRight", "PageUp"].includes(e.key)) {
-      e.preventDefault();
-      prevStep();
-    } else if (e.key === "Escape" || code === "KeyZ" || keyLower === "z") {
-      if (zoomOutCurrent() || code === "KeyZ" || keyLower === "z") {
+      if (
+        ["ArrowLeft", "PageDown", " ", "Enter"].includes(e.key) ||
+        (canStageArrowVertical && e.key === "ArrowDown")
+      ) {
         e.preventDefault();
+        nextStep();
+      } else if (
+        ["ArrowRight", "PageUp"].includes(e.key) ||
+        (canStageArrowVertical && e.key === "ArrowUp")
+      ) {
+        e.preventDefault();
+        prevStep();
+      } else if (e.key === "Escape" || code === "KeyZ" || keyLower === "z") {
+        if (zoomOutCurrent() || code === "KeyZ" || keyLower === "z") {
+          e.preventDefault();
+        }
+      } else if (code === "KeyB" || keyLower === "b") {
+        e.preventDefault();
+        toggleBlankStage();
+      } else if (curSlide && curSlide.type === "video" && (code === "KeyP" || keyLower === "p")) {
+        e.preventDefault();
+        sendVideoCommand("toggle");
+      } else if (curSlide && curSlide.type === "video" && (code === "KeyR" || keyLower === "r")) {
+        e.preventDefault();
+        sendVideoCommand("restart");
+      } else if (curSlide && curSlide.type === "video" && (code === "KeyM" || keyLower === "m")) {
+        e.preventDefault();
+        sendVideoCommand("mute");
       }
-    } else if (code === "KeyB" || keyLower === "b") {
-      e.preventDefault();
-      toggleBlankStage();
-    } else if (curSlide && curSlide.type === "video" && (code === "KeyP" || keyLower === "p")) {
-      e.preventDefault();
-      sendVideoCommand("toggle");
-    } else if (curSlide && curSlide.type === "video" && (code === "KeyR" || keyLower === "r")) {
-      e.preventDefault();
-      sendVideoCommand("restart");
-    } else if (curSlide && curSlide.type === "video" && (code === "KeyM" || keyLower === "m")) {
-      e.preventDefault();
-      sendVideoCommand("mute");
-    }
-  });
+    },
+    true
+  );
 
   function computeZoomTransform(detail) {
     if (!detail) return "translate3d(0%, 0%, 0) scale(1)";
@@ -1186,15 +1202,24 @@
 
   function wireGarmentCarouselEvents() {
     document.querySelectorAll(".garment-carousel-item[data-step-target]").forEach((btn) => {
-      btn.onclick = () => triggerGarmentDetailStep(Number(btn.dataset.stepTarget));
+      btn.onclick = (ev) => {
+        if (ev && ev.detail > 0) btn.blur();
+        triggerGarmentDetailStep(Number(btn.dataset.stepTarget));
+      };
     });
     const carPrev = document.getElementById("stage-carousel-prev");
     const carNext = document.getElementById("stage-carousel-next");
     if (carPrev) {
-      carPrev.onclick = () => triggerGarmentDetailStep((state.detailIdx >= 0 ? state.detailIdx : -1) - 1);
+      carPrev.onclick = (ev) => {
+        if (ev && ev.detail > 0) carPrev.blur();
+        triggerGarmentDetailStep((state.detailIdx >= 0 ? state.detailIdx : -1) - 1);
+      };
     }
     if (carNext) {
-      carNext.onclick = () => triggerGarmentDetailStep((state.detailIdx >= 0 ? state.detailIdx : -1) + 1);
+      carNext.onclick = (ev) => {
+        if (ev && ev.detail > 0) carNext.blur();
+        triggerGarmentDetailStep((state.detailIdx >= 0 ? state.detailIdx : -1) + 1);
+      };
     }
   }
 
@@ -1968,10 +1993,23 @@
     }
 
     if (isSolo) {
-      document.getElementById("solo-prev").onclick = prevStep;
-      document.getElementById("solo-next").onclick = nextStep;
+      const sPrev = document.getElementById("solo-prev");
+      const sNext = document.getElementById("solo-next");
+      sPrev.onclick = (ev) => {
+        if (ev && ev.detail > 0) sPrev.blur();
+        prevStep();
+      };
+      sNext.onclick = (ev) => {
+        if (ev && ev.detail > 0) sNext.blur();
+        nextStep();
+      };
       const zBtn = document.getElementById("solo-zoomout");
-      if (zBtn) zBtn.onclick = zoomOutCurrent;
+      if (zBtn) {
+        zBtn.onclick = (ev) => {
+          if (ev && ev.detail > 0) zBtn.blur();
+          zoomOutCurrent();
+        };
+      }
       document.getElementById("solo-presenter").onclick = () => {
         window.location.search = "?mode=presenter";
       };
@@ -1979,10 +2017,14 @@
       const fsBtn = document.getElementById("btn-stage-fs");
       const fsClose = document.getElementById("btn-stage-fs-close");
       if (fsBtn) {
-        fsBtn.onclick = () => document.documentElement.requestFullscreen?.().catch(() => {});
+        fsBtn.onclick = (ev) => {
+          if (ev && ev.detail > 0) fsBtn.blur();
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        };
       }
       if (fsClose) {
-        fsClose.onclick = () => {
+        fsClose.onclick = (ev) => {
+          if (ev && ev.detail > 0) fsClose.blur();
           hintDismissed = true;
           const hint = document.getElementById("stage-fs-hint");
           if (hint) hint.style.display = "none";
