@@ -1963,6 +1963,9 @@ bdi[dir="ltr"] {
   left: 50%;
   transform: translateX(-50%);
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: calc(100vw - 24px);
   align-items: center;
   gap: 8px;
   padding: 7px 12px;
@@ -1977,6 +1980,7 @@ bdi[dir="ltr"] {
   padding: 7px 13px;
   border-radius: var(--radius-sm);
   font-size: 0.9rem;
+  white-space: nowrap;
   background: rgba(255, 255, 255, 0.1);
 }
 

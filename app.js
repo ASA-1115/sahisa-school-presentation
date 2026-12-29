@@ -132,6 +132,22 @@
     blankStage: false,
   };
 
+  try {
+    const resumeRaw = sessionStorage.getItem("sahisa-resume-step");
+    if (resumeRaw !== null) {
+      sessionStorage.removeItem("sahisa-resume-step");
+      const resumeIdx = Number(resumeRaw);
+      if (Number.isInteger(resumeIdx) && resumeIdx >= 0 && resumeIdx < timeline.length) {
+        const resumeItem = timeline[resumeIdx];
+        state.stepIdx = resumeIdx;
+        state.slideIdx = resumeItem.slideIdx;
+        state.detailIdx = resumeItem.detailIdx;
+        state.altViewIdx = resumeItem.altViewIdx;
+        state.phase = resumeItem.phase;
+      }
+    }
+  } catch (_) {}
+
   let stageWindow = null;
   let stageConnected = false;
   let popupBlocked = false;
@@ -278,6 +294,22 @@
 
   function toggleBlankStage() {
     applyState({ blankStage: !state.blankStage });
+  }
+
+  function switchViewMode(nextMode) {
+    try {
+      sessionStorage.setItem("sahisa-resume-step", String(state.stepIdx));
+    } catch (_) {}
+    window.location.search = `?mode=${nextMode}`;
+  }
+
+  function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) {
+        return document.exitFullscreen?.().catch(() => {});
+      }
+      return document.documentElement.requestFullscreen?.().catch(() => {});
+    } catch (_) {}
   }
 
   function executeVideoCommand(cmd) {
@@ -433,6 +465,9 @@
       } else if (code === "KeyB" || keyLower === "b") {
         e.preventDefault();
         toggleBlankStage();
+      } else if ((mode === "stage" || mode === "solo") && (code === "KeyF" || keyLower === "f")) {
+        e.preventDefault();
+        toggleFullscreen();
       } else if (curSlide && curSlide.type === "video" && (code === "KeyP" || keyLower === "p")) {
         e.preventDefault();
         sendVideoCommand("toggle");
@@ -1266,6 +1301,7 @@
               پرده لوگو (B)
             </button>
             <button id="btn-solo" type="button" class="p-btn">پیش‌نمایش تک‌صفحه</button>
+            <button id="btn-stage-tab" type="button" class="p-btn">استیج همین تب (تک‌مانیتور)</button>
             <button id="btn-utility" type="button" class="p-btn">تنظیمات و کالیبراسیون</button>
             <div class="timer-group">
               <span class="timer-box" id="timer-display">۰۰:۰۰</span>
@@ -1312,9 +1348,8 @@
     };
 
     document.getElementById("btn-blank-stage").onclick = toggleBlankStage;
-    document.getElementById("btn-solo").onclick = () => {
-      window.location.search = "?mode=solo";
-    };
+    document.getElementById("btn-solo").onclick = () => switchViewMode("solo");
+    document.getElementById("btn-stage-tab").onclick = () => switchViewMode("stage");
     document.getElementById("btn-utility").onclick = () => {
       utilityOpen = !utilityOpen;
       if (!utilityOpen) calibrationMode = false;
@@ -1956,8 +1991,18 @@
         showHint
           ? `
         <div id="stage-fs-hint" class="stage-fullscreen-hint">
-          <span>پنجره را به تی‌وی وال ببرید و</span>
-          <button id="btn-stage-fs" type="button">تمام‌صفحه کنید (F11)</button>
+          ${
+            window.opener
+              ? `
+            <span>پنجره را به تی‌وی وال ببرید و</span>
+            <button id="btn-stage-fs" type="button">تمام‌صفحه کنید (F / F11)</button>
+          `
+              : `
+            <span>کنترل با کیبورد (← →) ·</span>
+            <button id="btn-stage-fs" type="button">تمام‌صفحه (F)</button>
+            <button id="btn-stage-back-presenter" type="button">بازگشت به کنسول</button>
+          `
+          }
           <button id="btn-stage-fs-close" type="button" class="hint-dismiss" aria-label="بستن راهنما">×</button>
         </div>
       `
@@ -1972,6 +2017,7 @@
           <button id="solo-next" type="button" class="solo-primary" ${
             state.stepIdx >= timeline.length - 1 ? "disabled" : ""
           }>بعدی ←</button>
+          <button id="solo-stage" type="button">حالت استیج (تمام‌صفحه)</button>
           <button id="solo-presenter" type="button">کنسول دوصفحه‌ای</button>
         </div>
       `
@@ -2010,17 +2056,23 @@
           zoomOutCurrent();
         };
       }
-      document.getElementById("solo-presenter").onclick = () => {
-        window.location.search = "?mode=presenter";
-      };
+      const soloStageBtn = document.getElementById("solo-stage");
+      if (soloStageBtn) {
+        soloStageBtn.onclick = () => switchViewMode("stage");
+      }
+      document.getElementById("solo-presenter").onclick = () => switchViewMode("presenter");
     } else {
       const fsBtn = document.getElementById("btn-stage-fs");
+      const backPresenterBtn = document.getElementById("btn-stage-back-presenter");
       const fsClose = document.getElementById("btn-stage-fs-close");
       if (fsBtn) {
         fsBtn.onclick = (ev) => {
           if (ev && ev.detail > 0) fsBtn.blur();
-          document.documentElement.requestFullscreen?.().catch(() => {});
+          toggleFullscreen();
         };
+      }
+      if (backPresenterBtn) {
+        backPresenterBtn.onclick = () => switchViewMode("presenter");
       }
       if (fsClose) {
         fsClose.onclick = (ev) => {
