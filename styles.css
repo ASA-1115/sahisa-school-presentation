@@ -341,6 +341,10 @@ bdi[dir="ltr"] {
   max-width: 54ch;
 }
 
+.hero-subtitle.has-manual-break {
+  max-width: none;
+}
+
 .hero-facts-ledger {
   margin-top: 8px;
   border-top: 1px solid var(--hairline-strong);
@@ -722,7 +726,7 @@ bdi[dir="ltr"] {
   font-size: clamp(1.125rem, 1.2vw, 1.24rem);
   line-height: 1.75;
   color: var(--ink-sage);
-  max-width: 64ch;
+  max-width: none;
 }
 
 /* ---- ROLES & SECTION DIVIDERS ---- */
@@ -742,6 +746,17 @@ bdi[dir="ltr"] {
   gap: 20px;
 }
 
+.roles-copy-header {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.roles-copy-col.has-media-harmony {
+  justify-content: space-between;
+  gap: 22px;
+}
+
 .roles-copy-col .stage-lead {
   max-width: none;
 }
@@ -750,9 +765,23 @@ bdi[dir="ltr"] {
   border-top: 1px solid var(--hairline-strong);
 }
 
+.roles-copy-col.has-media-harmony .roles-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
 .roles-item {
   padding: 16px 0;
   border-bottom: 1px solid var(--hairline-sage);
+}
+
+.roles-copy-col.has-media-harmony .roles-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 18px 0;
 }
 
 .roles-item-tag {
@@ -953,6 +982,24 @@ bdi[dir="ltr"] {
   min-width: 0;
 }
 
+.garment-info-column.is-detail-step {
+  justify-content: space-between;
+}
+
+.garment-info-column.is-detail-step .garment-step-zone {
+  flex: 1;
+  justify-content: space-evenly;
+  gap: clamp(14px, 2vh, 22px);
+}
+
+.garment-info-column.is-detail-step .garment-step-body-content {
+  gap: clamp(12px, 1.8vh, 20px);
+}
+
+.garment-info-column.is-detail-step .garment-editorial-bullet-row {
+  padding: clamp(10px, 1.5vh, 15px) 6px;
+}
+
 /* Zone 1: Unified Compact Header */
 .garment-info-header {
   display: flex;
@@ -1001,6 +1048,20 @@ bdi[dir="ltr"] {
   line-height: 1.42;
   color: var(--ink-sage);
   min-width: 0;
+}
+
+.garment-palette-strip.has-explicit-rows {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.garment-palette-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  gap: 5px 12px;
 }
 
 .swatch-item {
@@ -1264,13 +1325,38 @@ bdi[dir="ltr"] {
   gap: 20px;
 }
 
+.video-info-header {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.video-info-col.has-media-harmony {
+  justify-content: space-between;
+  gap: 22px;
+}
+
 .video-bullets-list {
   border-top: 1px solid var(--hairline-strong);
+}
+
+.video-info-col.has-media-harmony .video-bullets-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .video-bullet-row {
   padding: 18px 0;
   border-bottom: 1px solid var(--hairline-sage);
+}
+
+.video-info-col.has-media-harmony .video-bullet-row {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 18px 0;
 }
 
 .video-bullet-row h2 {
@@ -2243,6 +2329,15 @@ bdi[dir="ltr"] {
   .garment-editorial-bullet-row {
     padding: 5px 6px;
   }
+  .garment-info-column.is-detail-step .garment-step-zone {
+    gap: 10px;
+  }
+  .garment-info-column.is-detail-step .garment-step-body-content {
+    gap: 9px;
+  }
+  .garment-info-column.is-detail-step .garment-editorial-bullet-row {
+    padding: 7px 6px;
+  }
   .garment-editorial-bullet-text {
     font-size: clamp(0.98rem, 1.06vw, 1.1rem);
     line-height: 1.45;
@@ -2293,6 +2388,13 @@ bdi[dir="ltr"] {
     grid-template-columns: 1fr;
   }
   .garment-palette-strip {
+    justify-content: flex-start;
+  }
+  .garment-palette-strip.has-explicit-rows {
+    align-items: flex-start;
+  }
+  .garment-palette-row {
+    flex-wrap: wrap;
     justify-content: flex-start;
   }
   .process-seam-line,

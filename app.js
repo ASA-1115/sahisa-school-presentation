@@ -618,6 +618,33 @@
       .join("");
   }
 
+  function buildGarmentPaletteHtml(slide) {
+    const palette = slide.palette || [];
+    const renderSwatch = (p) => `
+      <span class="swatch-item">
+        <span class="swatch-dot" style="background:${p.hex};"></span>
+        <span>${p.name}</span>
+      </span>
+    `;
+    const rowCounts = Array.isArray(slide.paletteRows) ? slide.paletteRows : null;
+    if (
+      rowCounts &&
+      rowCounts.length &&
+      rowCounts.reduce((acc, n) => acc + n, 0) === palette.length
+    ) {
+      let cursor = 0;
+      const rowsHtml = rowCounts
+        .map((count) => {
+          const slice = palette.slice(cursor, cursor + count);
+          cursor += count;
+          return `<div class="garment-palette-row">${slice.map(renderSwatch).join("")}</div>`;
+        })
+        .join("");
+      return `<div class="garment-palette-strip has-explicit-rows">${rowsHtml}</div>`;
+    }
+    return `<div class="garment-palette-strip">${palette.map(renderSwatch).join("")}</div>`;
+  }
+
   function buildGarmentInfoHtml(slide, activeDetail, activeAlt) {
     const steps = getGarmentSteps(slide);
     return `
@@ -627,18 +654,7 @@
         </div>
         <div class="garment-title-palette-row">
           <h1 class="garment-title">${slide.name}</h1>
-          <div class="garment-palette-strip">
-            ${(slide.palette || [])
-              .map(
-                (p) => `
-              <span class="swatch-item">
-                <span class="swatch-dot" style="background:${p.hex};"></span>
-                <span>${p.name}</span>
-              </span>
-            `
-              )
-              .join("")}
-          </div>
+          ${buildGarmentPaletteHtml(slide)}
         </div>
       </div>
 
@@ -806,12 +822,13 @@
     let bodyHtml = "";
 
     if (slide.type === "hero") {
+      const heroSubBreakCls = /<br/i.test(slide.subtitle || "") ? "has-manual-break" : "";
       bodyHtml = `
         <div class="hero-editorial">
           <div class="hero-copy-col">
             ${slide.quote ? `<div class="hero-quote">${slide.quote}</div>` : ""}
             <h1 class="hero-title">${slide.title}</h1>
-            ${slide.subtitle ? `<p class="hero-subtitle">${slide.subtitle}</p>` : ""}
+            ${slide.subtitle ? `<p class="hero-subtitle ${heroSubBreakCls}">${slide.subtitle}</p>` : ""}
             ${
               slide.facts && slide.facts.length
                 ? `
@@ -885,9 +902,11 @@
     } else if (slide.type === "roles" || slide.type === "section-roles") {
       bodyHtml = `
         <div class="roles-spread">
-          <div class="roles-copy-col">
-            <h1 class="stage-h1">${slide.title}</h1>
-            <p class="stage-lead">${slide.lead}</p>
+          <div id="stage-roles-copy" class="roles-copy-col">
+            <div class="roles-copy-header">
+              <h1 class="stage-h1">${slide.title}</h1>
+              <p class="stage-lead">${slide.lead}</p>
+            </div>
             <div class="roles-list">
               ${(slide.cards || [])
                 .map(
@@ -903,7 +922,7 @@
             </div>
           </div>
           <div class="roles-media-col">
-            <div class="roles-portrait-frame">
+            <div id="stage-roles-frame" class="roles-portrait-frame">
               <img src="${slide.image}" alt="${stripHtmlTags(slide.title)}" />
             </div>
           </div>
@@ -943,7 +962,7 @@
             </div>
           </div>
 
-          <div id="stage-garment-info" class="garment-info-column">
+          <div id="stage-garment-info" class="garment-info-column ${activeDetail ? "is-detail-step" : ""}">
             ${buildGarmentInfoHtml(slide, activeDetail, activeAlt)}
           </div>
         </div>
@@ -961,9 +980,11 @@
               ${isSolo ? "controls" : ""}
             ></video>
           </div>
-          <div class="video-info-col">
-            <h1 id="stage-video-title" class="stage-h1">${slide.title}</h1>
-            ${slide.subtitle ? `<p id="stage-video-subtitle" class="stage-lead">${slide.subtitle}</p>` : ""}
+          <div id="stage-video-info" class="video-info-col">
+            <div class="video-info-header">
+              <h1 id="stage-video-title" class="stage-h1">${slide.title}</h1>
+              ${slide.subtitle ? `<p id="stage-video-subtitle" class="stage-lead">${slide.subtitle}</p>` : ""}
+            </div>
             <div class="video-bullets-list">
               ${(slide.bullets || [])
                 .map(
@@ -1201,6 +1222,7 @@
     if (immediate || reducedMotion) {
       if (bodyEl) bodyEl.innerHTML = buildGarmentStepBodyHtml(slide, activeDetail, activeAlt);
       if (specGrid) specGrid.innerHTML = buildGarmentSpecGridHtml(slide, activeDetail);
+      syncMediaHarmonyHeight();
     } else {
       if (bodyEl) bodyEl.classList.add("is-updating");
       stepSwapTimer = setTimeout(() => {
@@ -1211,6 +1233,7 @@
         if (specGrid) {
           specGrid.innerHTML = buildGarmentSpecGridHtml(slide, activeDetail);
         }
+        syncMediaHarmonyHeight();
       }, 110);
     }
 
@@ -1765,6 +1788,58 @@
     }
   }
 
+  function syncMediaHarmonyHeight() {
+    if (state.blankStage) return;
+    const isDesktop = window.innerWidth > 980;
+    const slide = DECK.slides[state.slideIdx];
+    if (!slide) return;
+
+    if (slide.type === "roles" || slide.type === "section-roles") {
+      const frame = document.getElementById("stage-roles-frame");
+      const col = document.getElementById("stage-roles-copy");
+      if (!frame || !col) return;
+      col.style.minHeight = "";
+      if (!isDesktop) {
+        col.classList.remove("has-media-harmony");
+        return;
+      }
+      const h = Math.round(frame.getBoundingClientRect().height);
+      col.style.minHeight = h > 0 ? `${h}px` : "";
+      col.classList.toggle("has-media-harmony", h > 0);
+      return;
+    }
+
+    if (slide.type === "video") {
+      const frame = document.getElementById("stage-video-frame");
+      const col = document.getElementById("stage-video-info");
+      if (!frame || !col) return;
+      col.style.minHeight = "";
+      if (!isDesktop) {
+        col.classList.remove("has-media-harmony");
+        return;
+      }
+      const h = Math.round(frame.getBoundingClientRect().height);
+      col.style.minHeight = h > 0 ? `${h}px` : "";
+      col.classList.toggle("has-media-harmony", h > 0);
+      return;
+    }
+
+    if (slide.type === "garment") {
+      const frame = document.getElementById("stage-garment-frame");
+      const col = document.getElementById("stage-garment-info");
+      if (!frame || !col) return;
+      col.style.minHeight = "";
+      const isDetail = state.detailIdx >= 0 && Boolean(slide.details && slide.details[state.detailIdx]);
+      if (!isDesktop || !isDetail) {
+        col.classList.remove("is-detail-step");
+        return;
+      }
+      const h = Math.round(frame.getBoundingClientRect().height);
+      col.style.minHeight = h > 0 ? `${h}px` : "";
+      col.classList.toggle("is-detail-step", h > 0);
+    }
+  }
+
   function wireStageVideoElement() {
     const vid = document.getElementById("stage-video-player");
     const frame = document.getElementById("stage-video-frame");
@@ -1776,6 +1851,7 @@
         const isPortrait = vid.videoHeight > vid.videoWidth;
         frame.classList.toggle("is-portrait-video", isPortrait);
         spread.classList.toggle("is-portrait-layout", isPortrait);
+        requestAnimationFrame(() => syncMediaHarmonyHeight());
       }
     };
 
@@ -1903,6 +1979,7 @@
         wireStageVideoElement();
       }
       updateStageMetaIndicators();
+      syncMediaHarmonyHeight();
       renderedStageSlideIdx = state.slideIdx;
       return;
     }
@@ -1972,6 +2049,7 @@
         }
       }
       updateStageMetaIndicators();
+      syncMediaHarmonyHeight();
       renderedStageSlideIdx = state.slideIdx;
       return;
     }
@@ -2037,6 +2115,8 @@
     if (slide.type === "video" && !state.blankStage) {
       wireStageVideoElement();
     }
+    syncMediaHarmonyHeight();
+    document.fonts?.ready?.then(() => syncMediaHarmonyHeight());
 
     if (isSolo) {
       const sPrev = document.getElementById("solo-prev");
@@ -2124,6 +2204,8 @@
     window.addEventListener("resize", () => {
       const cur = DECK.slides[state.slideIdx];
       if (cur && cur.type === "garment") syncGarmentCarouselPosition(true);
+      syncMediaHarmonyHeight();
+      requestAnimationFrame(() => syncMediaHarmonyHeight());
     });
   }
 
