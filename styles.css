@@ -508,6 +508,11 @@ bdi[dir="ltr"] {
   gap: 24px;
 }
 
+.editorial-lead-col.has-chart-harmony {
+  justify-content: space-between;
+  gap: 24px;
+}
+
 .stage-h1 {
   font-size: clamp(2rem, 2.7vw, 2.85rem);
   font-weight: 700;
@@ -519,6 +524,10 @@ bdi[dir="ltr"] {
 .stage-lead.has-manual-break {
   text-wrap: initial;
   max-width: none;
+}
+
+.stage-lead.has-manual-break {
+  font-size: clamp(1.02rem, 1.15vw, 1.24rem);
 }
 
 .stage-h1.is-strong-title {
@@ -982,8 +991,15 @@ bdi[dir="ltr"] {
   min-width: 0;
 }
 
-.garment-info-column.is-detail-step {
+.garment-info-column.is-detail-step,
+.garment-info-column.is-overview-step {
   justify-content: space-between;
+}
+
+.garment-info-column.is-overview-step .garment-step-zone {
+  flex: 1;
+  justify-content: space-evenly;
+  gap: clamp(14px, 2vh, 22px);
 }
 
 .garment-info-column.is-detail-step .garment-step-zone {
@@ -1201,6 +1217,7 @@ bdi[dir="ltr"] {
   line-height: 1.82;
   color: var(--ink-botanical);
   max-width: none;
+  text-align: center;
 }
 
 .garment-editorial-bullets {
@@ -1208,12 +1225,13 @@ bdi[dir="ltr"] {
 }
 
 .garment-editorial-bullet-row {
-  display: grid;
-  grid-template-columns: 36px 1fr;
-  gap: 12px;
-  padding: 12px 6px;
-  border-bottom: 1px solid var(--hairline-sage);
+  display: flex;
   align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--hairline-sage);
+  text-align: center;
 }
 
 .garment-editorial-bullet-num {
@@ -1221,6 +1239,7 @@ bdi[dir="ltr"] {
   font-size: clamp(1.02rem, 1.12vw, 1.18rem);
   font-weight: 700;
   color: var(--sahisa-green);
+  flex-shrink: 0;
 }
 
 .garment-editorial-bullet-text {

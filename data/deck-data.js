@@ -69,7 +69,7 @@ window.SAHISA_DECK = {
       "type": "science",
       "chapter": "مبانی طراحی",
       "title": "تولید لباس‌هایی برای<br />جایگاه‌های مختلف اجتماعی بانوان",
-      "lead": "هر جایگاه اجتماعی و شغلی، پوشش ویژه خود را می‌طلبد.",
+      "lead": "هر جایگاه اجتماعی و شغلی، پوشش و نیاز حرکتی ویژه خودش را می‌طلبد؛<br />از فضای کلاس درس تا فعالیت‌های روزمره.",
       "cards": [
         {
           "num": "۱",
@@ -2016,7 +2016,7 @@ window.SAHISA_DECK = {
       "name": "مدل رعنا",
       "roleTag": "مدیران مدارس",
       "summary": "طراحی رسمی، مینیمال و متین با قد ۱۳۰ تا ۱۳۵ سانتی و نقوش اسلیمی؛<br />متناسب با شأن هدایت مجموعه آموزشی.",
-      "mainImage": "assets/images/models/11-rana/black-full.jpg",
+      "mainImage": "assets/images/models/11-rana/black-full.jpg?v=2",
       "altViews": [
         {
           "id": "rana-brown-studio",

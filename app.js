@@ -890,7 +890,7 @@
       const leadBreakCls = /<br/i.test(slide.lead || "") ? "has-manual-break" : "";
       bodyHtml = `
         <div id="stage-editorial-spread" class="editorial-spread">
-          <div class="editorial-lead-col">
+          <div id="stage-editorial-lead-col" class="editorial-lead-col">
             <h1 class="stage-h1 ${slide.strongTitle ? "is-strong-title" : ""} ${h1BreakCls}">${slide.title}</h1>
             ${slide.lead ? `<p class="stage-lead ${leadBreakCls}">${slide.lead}</p>` : ""}
           </div>
@@ -1794,6 +1794,21 @@
     const slide = DECK.slides[state.slideIdx];
     if (!slide) return;
 
+    if (slide.type === "science" && slide.layout === "inspiration-chart") {
+      const leadCol = document.getElementById("stage-editorial-lead-col");
+      const listCol = document.getElementById("stage-editorial-list-col");
+      if (!leadCol || !listCol) return;
+      leadCol.style.minHeight = "";
+      if (!isDesktop) {
+        leadCol.classList.remove("has-chart-harmony");
+        return;
+      }
+      const h = Math.round(listCol.getBoundingClientRect().height);
+      leadCol.style.minHeight = h > 0 ? `${h}px` : "";
+      leadCol.classList.toggle("has-chart-harmony", h > 0);
+      return;
+    }
+
     if (slide.type === "roles" || slide.type === "section-roles") {
       const frame = document.getElementById("stage-roles-frame");
       const col = document.getElementById("stage-roles-copy");
@@ -1814,7 +1829,7 @@
       const col = document.getElementById("stage-video-info");
       if (!frame || !col) return;
       col.style.minHeight = "";
-      if (!isDesktop) {
+      if (!isDesktop || slide.seamlessGroup === "honarestan") {
         col.classList.remove("has-media-harmony");
         return;
       }
@@ -1829,14 +1844,20 @@
       const col = document.getElementById("stage-garment-info");
       if (!frame || !col) return;
       col.style.minHeight = "";
+      col.classList.remove("is-detail-step", "is-overview-step");
       const isDetail = state.detailIdx >= 0 && Boolean(slide.details && slide.details[state.detailIdx]);
-      if (!isDesktop || !isDetail) {
-        col.classList.remove("is-detail-step");
-        return;
+      if (!isDesktop) return;
+      const frameH = Math.round(frame.getBoundingClientRect().height);
+      if (isDetail) {
+        col.style.minHeight = frameH > 0 ? `${frameH}px` : "";
+        col.classList.toggle("is-detail-step", frameH > 0);
+      } else {
+        const naturalH = Math.round(col.getBoundingClientRect().height);
+        const expandedH = Math.round(naturalH * 1.1);
+        const targetH = frameH > 0 ? Math.min(frameH, expandedH) : expandedH;
+        col.style.minHeight = targetH > 0 ? `${targetH}px` : "";
+        col.classList.toggle("is-overview-step", targetH > 0);
       }
-      const h = Math.round(frame.getBoundingClientRect().height);
-      col.style.minHeight = h > 0 ? `${h}px` : "";
-      col.classList.toggle("is-detail-step", h > 0);
     }
   }
 
